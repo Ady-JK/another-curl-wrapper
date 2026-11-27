@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="720" viewBox="0 0 1140 720">
+<style>text{font-family:Helvetica;font-size:14px;fill:#e6e8ec}.muted{fill:#a4acb7}.title{font-size:21px;font-weight:bold}.small{font-size:12px}.code{font-family:Menlo;font-size:13px}</style>
+<rect width="1140" height="720" fill="#14161a"/>
+<text x="28" y="38" class="title">ACW · request organization proposal</text>
+<text x="28" y="65" class="muted">Names and folders in the existing sidebar. Occasional actions stay in a context menu.</text>
+<rect x="28" y="91" width="1084" height="476" rx="8" fill="#1a1d23" stroke="#353a45"/>
+<rect x="29" y="92" width="1082" height="42" rx="8" fill="#20242a"/>
+<text x="49" y="118">ACW</text><text x="479" y="118" class="muted">Environment: Local ▾</text><text x="1019" y="118" class="muted">⌘K</text>
+<path d="M254 134V567 M28 134H1112 M254 179H1112" stroke="#353a45"/>
+<text x="46" y="162">Example API ▾</text><text x="219" y="162" class="muted">…</text>
+<rect x="42" y="181" width="198" height="31" rx="4" fill="#232730"/><text x="54" y="202" class="small muted">Search requests</text>
+<text x="45" y="244">▾ Users</text>
+<rect x="29" y="258" width="224" height="35" fill="#2b303a"/><path d="M29 258V293" stroke="#d6d3ca" stroke-width="3"/>
+<text x="61" y="280" class="small" style="fill:#5ed88c">GET</text><text x="112" y="280">List users</text>
+<text x="61" y="315" class="small" style="fill:#f0c36d">POST</text><text x="112" y="315">Create user</text>
+<text x="45" y="355">▸ Authentication</text>
+<text x="45" y="397" class="muted">+ New request</text>
+<text x="45" y="510" class="muted">Capture</text><text x="45" y="543" class="muted">Test lab</text>
+<text x="276" y="162">List users</text><text x="399" y="162" class="muted">Create user</text>
+<rect x="275" y="198" width="691" height="38" rx="5" fill="#232730" stroke="#353a45"/>
+<text x="289" y="223" class="code">GET   {{base_url}}/users</text>
+<rect x="984" y="198" width="107" height="38" rx="5" fill="#d6d3ca"/><text x="1017" y="223" style="fill:#1c1c1a">Send</text>
+<text x="276" y="269">Params</text><text x="359" y="269" class="muted">Headers</text><text x="454" y="269" class="muted">Body</text><text x="523" y="269" class="muted">Auth</text><text x="591" y="269" class="muted">Settings</text><text x="686" y="269" class="muted">cURL</text>
+<path d="M274 283H1091 M254 337H1112" stroke="#353a45"/>
+<text x="276" y="312" class="muted">No query parameters</text>
+<text x="276" y="368">200 OK</text><text x="397" y="368" class="muted">82 ms · HTTP/2</text>
+<text x="276" y="403">Body</text><text x="350" y="403" class="muted">Headers</text><text x="443" y="403" class="muted">Timeline</text><text x="545" y="403" class="muted">TLS</text>
+<text x="276" y="438" class="small">Pretty   Raw</text><text x="585" y="438" class="small muted">Find · Copy · Save original…</text>
+<text x="276" y="485" class="code">{ "users": [{ "id": 1, "name": "Sam" }] }</text>
+<rect x="769" y="302" width="211" height="220" rx="6" fill="#232730" stroke="#4b525e"/>
+<text x="786" y="333">Rename…</text><text x="786" y="369">Duplicate</text><text x="786" y="405">Move to folder…</text>
+<path d="M782 422H967" stroke="#353a45"/><text x="786" y="450">New folder…</text><text x="786" y="492">Remove request</text>
+<text x="28" y="605" class="muted">Removal offers Undo. Names and hierarchy persist; tabs and search use the same names.</text>
+<text x="28" y="634" class="muted">Local collection import/export: one manifest and one stable-ID JSON file per request, with secrets redacted.</text>
+<text x="28" y="663" class="muted">Export writes to a folder you choose. Git operations remain yours; normal workspace autosave stays local.</text>
+<text x="28" y="700" class="small muted">Pending owner approval. Illustration only; request-organization UI has not been edited.</text>
+</svg>

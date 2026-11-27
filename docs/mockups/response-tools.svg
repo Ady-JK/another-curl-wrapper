@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="710" viewBox="0 0 1100 710">
+<style>text{font-family:Helvetica;font-size:14px;fill:#e6e8ec}.muted{fill:#a4acb7}.title{font-size:21px;font-weight:bold}.small{font-size:12px}.code{font-family:Menlo;font-size:13px}</style>
+<rect width="1100" height="710" fill="#14161a"/>
+<text x="28" y="40" class="title">ACW · approved response tools</text>
+<text x="28" y="68" class="muted">Approved graphite palette. Controls stay with the response; advanced limits live in request Settings.</text>
+<rect x="28" y="96" width="622" height="470" rx="8" fill="#1a1d23" stroke="#353a45"/>
+<text x="48" y="129">200 OK</text><text x="193" y="129" class="muted">82 ms · HTTP/2</text>
+<path d="M28 148H650 M28 195H650 M28 247H650" stroke="#353a45"/>
+<text x="48" y="178">Body</text><text x="113" y="178" class="muted">Headers</text><text x="205" y="178" class="muted">Timeline</text><text x="303" y="178" class="muted">TLS</text>
+<path d="M47 194H81" stroke="#d6d3ca" stroke-width="2"/>
+<rect x="48" y="208" width="65" height="28" rx="4" fill="#353a45"/><text x="62" y="227">Pretty</text>
+<text x="129" y="227" class="muted">Raw</text><text x="453" y="227" class="muted">Find</text><text x="509" y="227" class="muted">Copy</text><text x="565" y="227">Save…</text>
+<text x="48" y="277" class="small muted">gzip · Downloaded 824 B · Decoded 2.1 KiB</text>
+<text x="48" y="319" class="code">1  {</text><text x="48" y="348" class="code">2    "users": [</text><text x="48" y="377" class="code">3      { "id": 1, "name": "Sam" }</text><text x="48" y="406" class="code">4    ]</text><text x="48" y="435" class="code">5  }</text>
+<text x="48" y="520" class="small muted">Raw keeps original bytes. Save asks for a destination.</text>
+<text x="48" y="543" class="small muted">Shown values are illustrative mockup data.</text>
+<rect x="678" y="96" width="394" height="470" rx="8" fill="#1a1d23" stroke="#353a45"/>
+<text x="698" y="129">Request Settings</text><path d="M678 148H1072" stroke="#353a45"/>
+<text x="698" y="184" class="muted">Response body limit</text>
+<rect x="698" y="202" width="112" height="35" rx="4" fill="#232730" stroke="#353a45"/><text x="711" y="225">256</text><text x="822" y="225" class="muted">MiB</text>
+<text x="698" y="269" class="small muted">Applies to downloaded and decoded bytes.</text>
+<text x="698" y="294" class="small muted">Stops with a clear error above the limit.</text>
+<text x="698" y="319" class="small muted">Increase per request when needed.</text>
+<text x="698" y="375">Decoding</text><text x="698" y="404" class="small muted">gzip and Brotli, with original bytes retained.</text>
+<text x="698" y="455" class="small muted">No automatic writes of response traffic.</text>
+<text x="698" y="480" class="small muted">Actual measurements only; decoding is labeled.</text>
+<text x="28" y="608" class="muted">New behavior for approval: a default limit protects memory when a response is unexpectedly large.</text>
+<text x="28" y="638" class="muted">The limit would be configurable per request. No request will be silently truncated and shown as complete.</text>
+<text x="28" y="680" class="small muted">Approved layout illustration. Default limit: 256 MiB. Native layout still needs a hands-on visual check.</text>
+</svg>

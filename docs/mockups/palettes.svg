@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="690" viewBox="0 0 1320 690">
+<style>text{font-family:Helvetica; font-size:14px;fill:#e6e8ec}.title{font-size:22px;font-weight:600}.label{font-size:17px;font-weight:600}.muted{fill:#a4acb7}.code{font-family:Menlo;font-size:12px}.small{font-size:12px}</style>
+<rect width="1320" height="690" fill="#111316"/>
+<text x="32" y="42" class="title">ACW · quieter palette directions</text>
+<text x="32" y="72" class="muted">Same workflow and hierarchy. Graphite surfaces, readable neutral text, restrained functional accents.</text>
+<defs>
+<g id="workspace">
+ <rect width="400" height="414" rx="8" fill="#191c21" stroke="#3c434c"/>
+ <rect x="1" y="1" width="398" height="38" rx="8" fill="#20242a"/>
+ <text x="14" y="25" class="small muted">ACW</text><text x="215" y="25" class="small muted">Environment: Local ▾</text>
+ <path d="M96 39V414 M0 76H400" stroke="#343a43"/>
+ <text x="13" y="62" class="small">Requests +</text><text x="111" y="62" class="small">Users</text>
+ <text x="12" y="100" class="small muted">▾ Example</text><text x="20" y="128" class="small">Users</text><text x="20" y="156" class="small muted">Create user</text>
+ <rect x="109" y="90" width="277" height="32" rx="4" fill="#242930" stroke="#3c434c"/>
+ <text x="119" y="111" class="code">GET  {{base_url}}/users</text>
+ <text x="110" y="150" class="small">Params</text><text x="171" y="150" class="small muted">Headers</text><text x="237" y="150" class="small muted">Auth</text><text x="282" y="150" class="small muted">Body</text>
+ <path d="M109 161H386" stroke="#343a43"/>
+ <text x="112" y="190" class="small muted">No query parameters</text>
+ <path d="M96 217H400" stroke="#343a43"/>
+ <text x="110" y="242" class="small">200 OK</text><text x="220" y="242" class="small muted">82 ms · 148 B</text>
+ <text x="110" y="273" class="small">Body</text><text x="164" y="273" class="small muted">Headers</text><text x="235" y="273" class="small muted">Timeline</text><text x="310" y="273" class="small muted">TLS</text>
+ <text x="112" y="307" class="code muted">1  {</text><text x="112" y="331" class="code muted">2    "users": [</text><text x="112" y="355" class="code muted">3      { "id": 1, "name": "Sam" }</text><text x="112" y="379" class="code muted">4    ]</text><text x="112" y="403" class="code muted">5  }</text>
+</g>
+</defs>
+<text x="32" y="122" class="label">A · Steel blue</text><text x="32" y="148" class="small muted">Cool graphite. Accent only for actions and selection.</text>
+<g transform="translate(32 168)"><use href="#workspace"/>
+ <path d="M110 160H153 M110 282H143" stroke="#83acd4" stroke-width="2"/>
+ <rect x="320" y="176" width="66" height="28" rx="4" fill="#83acd4"/><text x="338" y="195" style="fill:#111a23">Send</text>
+ <rect x="2" y="110" width="3" height="26" fill="#83acd4"/>
+</g>
+<text x="460" y="122" class="label">B · Muted teal</text><text x="460" y="148" class="small muted">Cool graphite. Softer, less conventional accent.</text>
+<g transform="translate(460 168)"><use href="#workspace"/>
+ <path d="M110 160H153 M110 282H143" stroke="#7bb9ad" stroke-width="2"/>
+ <rect x="320" y="176" width="66" height="28" rx="4" fill="#7bb9ad"/><text x="338" y="195" style="fill:#10201c">Send</text>
+ <rect x="2" y="110" width="3" height="26" fill="#7bb9ad"/>
+</g>
+<text x="888" y="122" class="label">C · Graphite</text><text x="888" y="148" class="small muted">Neutral throughout. Hierarchy from weight and spacing.</text>
+<g transform="translate(888 168)"><use href="#workspace"/>
+ <path d="M110 160H153 M110 282H143" stroke="#d6d3ca" stroke-width="2"/>
+ <rect x="320" y="176" width="66" height="28" rx="4" fill="#d6d3ca"/><text x="338" y="195" style="fill:#1c1c1a">Send</text>
+ <rect x="2" y="110" width="3" height="26" fill="#d6d3ca"/>
+</g>
+<text x="32" y="621" class="muted">Recommended: A. All options retain a single primary action, thin dividers, and compact system typography.</text>
+<text x="32" y="650" class="small muted">Import and environment editors remain focused dialogs. Green/amber/red are reserved for status, warnings and errors.</text>
+<text x="32" y="677" class="small muted">Design study only. Names and folders shown here belong to a later milestone; application UI is unchanged.</text>
+</svg>

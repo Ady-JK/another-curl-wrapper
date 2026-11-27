@@ -1,0 +1,404 @@
+{
+  "date": "2026-11-27",
+  "platform": "macOS aarch64",
+  "scope": "Synthetic local metadata only; no user traffic or saved projects",
+  "normal_display_scheduling": {
+    "before": {
+      "observations": [
+        {
+          "region": "recent-runs-list",
+          "input": "gpui-event",
+          "initial_offset": [
+            0.0,
+            0.0
+          ],
+          "final_offset": [
+            0.0,
+            -1000.5
+          ],
+          "sampled_offset_range_y": [
+            -1355.75,
+            0.0
+          ],
+          "viewport": [
+            12.0,
+            483.0,
+            231.0,
+            128.0
+          ],
+          "events": 238,
+          "elapsed_ms": 2092.085625,
+          "window_active": true,
+          "display_callbacks": 56,
+          "frame_interval_p50_ms": 40.9242499999998,
+          "frame_interval_p95_ms": 43.409208999999976,
+          "input_lateness_p95_ms": 38.381733000000004,
+          "app_renders": 49,
+          "region_renders": {},
+          "forced_refresh": false,
+          "forced_draw": false
+        },
+        {
+          "region": "flow-detail-content",
+          "input": "gpui-event",
+          "initial_offset": [
+            0.0,
+            0.0
+          ],
+          "final_offset": [
+            0.0,
+            -7.25
+          ],
+          "sampled_offset_range_y": [
+            -145.0,
+            0.0
+          ],
+          "viewport": [
+            752.0,
+            639.0,
+            528.0,
+            154.0
+          ],
+          "events": 241,
+          "elapsed_ms": 2116.0198330000003,
+          "window_active": true,
+          "display_callbacks": 57,
+          "frame_interval_p50_ms": 40.935917000000245,
+          "frame_interval_p95_ms": 43.605208000000005,
+          "input_lateness_p95_ms": 38.28064199999999,
+          "app_renders": 50,
+          "region_renders": {},
+          "forced_refresh": false,
+          "forced_draw": false
+        }
+      ],
+      "model_invalidation": [
+        {
+          "app_renders": 1,
+          "region_renders": {},
+          "forced_refresh": false,
+          "fallback_draw": false
+        }
+      ],
+      "source_sha256": "e53e7df2d46a0be99b55fb814cd0f6fcec0f7df6c66979870f7825c8c5d7cf6d",
+      "baseline_ref": "6b61279",
+      "development_tools": true
+    },
+    "after": {
+      "observations": [
+        {
+          "region": "recent-runs-list",
+          "input": "gpui-event",
+          "initial_offset": [
+            0.0,
+            0.0
+          ],
+          "final_offset": [
+            0.0,
+            -978.75
+          ],
+          "sampled_offset_range_y": [
+            -1363.0,
+            0.0
+          ],
+          "viewport": [
+            12.0,
+            483.0,
+            231.0,
+            128.0
+          ],
+          "events": 241,
+          "elapsed_ms": 2090.551208,
+          "window_active": true,
+          "display_callbacks": 234,
+          "frame_interval_p50_ms": 8.860000000000127,
+          "frame_interval_p95_ms": 10.025833999999804,
+          "input_lateness_p95_ms": 8.499227,
+          "app_renders": 217,
+          "region_renders": {
+            "sidebar": 217
+          },
+          "forced_refresh": false,
+          "forced_draw": false
+        },
+        {
+          "region": "flow-detail-content",
+          "input": "gpui-event",
+          "initial_offset": [
+            0.0,
+            0.0
+          ],
+          "final_offset": [
+            0.0,
+            -7.25
+          ],
+          "sampled_offset_range_y": [
+            -145.0,
+            0.0
+          ],
+          "viewport": [
+            752.0,
+            639.0,
+            528.0,
+            154.0
+          ],
+          "events": 241,
+          "elapsed_ms": 2090.206041,
+          "window_active": true,
+          "display_callbacks": 199,
+          "frame_interval_p50_ms": 10.432916999999861,
+          "frame_interval_p95_ms": 11.80249999999998,
+          "input_lateness_p95_ms": 10.129048,
+          "app_renders": 188,
+          "region_renders": {
+            "flow-details": 188,
+            "response": 188
+          },
+          "forced_refresh": false,
+          "forced_draw": false
+        }
+      ],
+      "model_invalidation": [
+        {
+          "app_renders": 1,
+          "region_renders": {
+            "flow-details": 1,
+            "request": 1,
+            "response": 1,
+            "sidebar": 1
+          },
+          "forced_refresh": false,
+          "fallback_draw": false
+        }
+      ],
+      "source_sha256": "6f90769daed3e5c0890f51e427ee9cdd2986129307607af4e3bd7b5a1b22c6aa",
+      "baseline_ref": null,
+      "development_tools": true
+    },
+    "interpretation": "Frame callback spacing and actual render counts; not GPU presentation or physical trackpad measurement"
+  },
+  "cache_invalidation": {
+    "result": {
+      "observations": [
+        {
+          "region": "recent-runs-list",
+          "input": "gpui-event",
+          "initial_offset": [
+            0.0,
+            0.0
+          ],
+          "final_offset": [
+            0.0,
+            -1102.0
+          ],
+          "sampled_offset_range_y": [
+            -1102.0,
+            0.0
+          ],
+          "viewport": [
+            12.0,
+            483.0,
+            231.0,
+            128.0
+          ],
+          "events": 152,
+          "elapsed_ms": 2092.2551660000004,
+          "window_active": true,
+          "display_callbacks": 164,
+          "frame_interval_p50_ms": 13.06512500000008,
+          "frame_interval_p95_ms": 14.22158300000001,
+          "input_lateness_p95_ms": 707.307506,
+          "app_renders": 302,
+          "region_renders": {
+            "sidebar": 152
+          },
+          "forced_refresh": false,
+          "forced_draw": true
+        },
+        {
+          "region": "flow-detail-content",
+          "input": "gpui-event",
+          "initial_offset": [
+            0.0,
+            0.0
+          ],
+          "final_offset": [
+            0.0,
+            -94.25
+          ],
+          "sampled_offset_range_y": [
+            -145.0,
+            0.0
+          ],
+          "viewport": [
+            752.0,
+            639.0,
+            528.0,
+            154.0
+          ],
+          "events": 133,
+          "elapsed_ms": 2094.399791,
+          "window_active": true,
+          "display_callbacks": 144,
+          "frame_interval_p50_ms": 14.70399999999995,
+          "frame_interval_p95_ms": 16.296124999999847,
+          "input_lateness_p95_ms": 853.65,
+          "app_renders": 265,
+          "region_renders": {
+            "flow-details": 133,
+            "response": 133
+          },
+          "forced_refresh": false,
+          "forced_draw": true
+        }
+      ],
+      "model_invalidation": [
+        {
+          "app_renders": 1,
+          "region_renders": {
+            "flow-details": 1,
+            "request": 1,
+            "response": 1,
+            "sidebar": 1
+          },
+          "forced_refresh": false,
+          "fallback_draw": false
+        }
+      ],
+      "source_sha256": "6f90769daed3e5c0890f51e427ee9cdd2986129307607af4e3bd7b5a1b22c6aa",
+      "baseline_ref": null,
+      "development_tools": true
+    },
+    "interpretation": "Explicit cache-preserving manual draws. Timing values are not cadence evidence."
+  },
+  "scroll_matrix": {
+    "scenarios_passed": 294,
+    "wheel_observations": 876,
+    "profiles": [
+      {
+        "layout": "wide",
+        "light": false,
+        "large_font": false,
+        "scenarios_passed": 49,
+        "wheel_observations": 146,
+        "source_sha256": [
+          "41833f3e922c217e2251e36b134f56413fb88bf84f27901b0dc29f0fc4e73be6"
+        ]
+      },
+      {
+        "layout": "compact",
+        "light": false,
+        "large_font": false,
+        "scenarios_passed": 49,
+        "wheel_observations": 146,
+        "source_sha256": [
+          "41833f3e922c217e2251e36b134f56413fb88bf84f27901b0dc29f0fc4e73be6"
+        ]
+      },
+      {
+        "layout": "tiny",
+        "light": false,
+        "large_font": false,
+        "scenarios_passed": 49,
+        "wheel_observations": 146,
+        "source_sha256": [
+          "41833f3e922c217e2251e36b134f56413fb88bf84f27901b0dc29f0fc4e73be6"
+        ]
+      },
+      {
+        "layout": "wide",
+        "light": true,
+        "large_font": true,
+        "scenarios_passed": 49,
+        "wheel_observations": 146,
+        "source_sha256": [
+          "4993de98da4e7ae117daeb5bfb746247a98497e67c60eafdcc166397a5a70a4f"
+        ]
+      },
+      {
+        "layout": "compact",
+        "light": true,
+        "large_font": true,
+        "scenarios_passed": 49,
+        "wheel_observations": 146,
+        "source_sha256": [
+          "4993de98da4e7ae117daeb5bfb746247a98497e67c60eafdcc166397a5a70a4f"
+        ]
+      },
+      {
+        "layout": "tiny",
+        "light": true,
+        "large_font": true,
+        "scenarios_passed": 49,
+        "wheel_observations": 146,
+        "source_sha256": [
+          "4993de98da4e7ae117daeb5bfb746247a98497e67c60eafdcc166397a5a70a4f"
+        ]
+      }
+    ],
+    "assertions": [
+      "fractional wheel deltas",
+      "both edges and final content",
+      "focus retention and new-row reveal",
+      "nested diagonal gestures",
+      "horizontal Flow URLs",
+      "Flow inspector return",
+      "resizing",
+      "typography inheritance"
+    ]
+  },
+  "large_json": {
+    "library_tests_passed": 4,
+    "native_payload_mib": 255,
+    "shapes_passed": [
+      "records",
+      "string",
+      "tiny tokens",
+      "gzip"
+    ],
+    "records": [
+      "ACW_LARGE_JSON records-raw bytes=267386880 rows=261120 index_bytes=98304 prepare_ms=966.785 worst_seek_ms=0.283",
+      "ACW_NATIVE_LARGE_JSON_OK bytes=267386880 rows=38198122 index_bytes=25165824 mode=Pretty",
+      "ACW_NATIVE_SCROLL_OBSERVATION cadence=explicit-scene-not-gpu label=records-pretty row_build_p50_ms=0.007 row_build_p95_ms=0.137 callback_p50_ms=19.177 callback_p95_ms=20.545 max_visible_rows=28 syntax_roles=31",
+      "ACW_LARGE_CONTINUOUS_LAST_ROW_OK",
+      "ACW_LARGE_SYNTAX_ROLES_OK",
+      "ACW_NATIVE_LARGE_JSON_OK bytes=267386880 rows=261120 index_bytes=98304 mode=Raw",
+      "ACW_NATIVE_SCROLL_OBSERVATION cadence=explicit-scene-not-gpu label=records-raw row_build_p50_ms=0.031 row_build_p95_ms=0.809 callback_p50_ms=22.384 callback_p95_ms=23.154 max_visible_rows=28 syntax_roles=31",
+      "ACW_LARGE_SYNTAX_ROLES_OK",
+      "ACW_NATIVE_LARGE_JSON_OK bytes=267386880 rows=261120 index_bytes=98304 mode=Raw",
+      "ACW_NATIVE_LARGE_JSON_OK bytes=267386880 rows=261120 index_bytes=98304 mode=Raw",
+      "ACW_NATIVE_SCROLL_OBSERVATION cadence=explicit-scene-not-gpu label=raw-light-font22 row_build_p50_ms=0.035 row_build_p95_ms=0.488 callback_p50_ms=19.148 callback_p95_ms=20.601 max_visible_rows=28 syntax_roles=31",
+      "ACW_LARGE_SYNTAX_ROLES_OK",
+      "ACW_NATIVE_LARGE_JSON_OK bytes=267386880 rows=261120 index_bytes=98400 mode=Pretty",
+      "ACW_NATIVE_SCROLL_OBSERVATION cadence=explicit-scene-not-gpu label=string-pretty row_build_p50_ms=0.019 row_build_p95_ms=0.383 callback_p50_ms=10.868 callback_p95_ms=12.408 max_visible_rows=28 syntax_roles=2",
+      "ACW_LARGE_CONTINUOUS_LAST_ROW_OK",
+      "ACW_NATIVE_LARGE_JSON_OK bytes=267386880 rows=133693441 index_bytes=50331648 mode=Pretty",
+      "ACW_NATIVE_SCROLL_OBSERVATION cadence=explicit-scene-not-gpu label=tiny-pretty row_build_p50_ms=0.006 row_build_p95_ms=0.111 callback_p50_ms=8.801 callback_p95_ms=10.290 max_visible_rows=28 syntax_roles=20",
+      "ACW_LARGE_CONTINUOUS_LAST_ROW_OK",
+      "ACW_NATIVE_LARGE_JSON_OK bytes=267386880 rows=38198122 index_bytes=25165824 mode=Pretty",
+      "ACW_NATIVE_SCROLL_OBSERVATION cadence=explicit-scene-not-gpu label=gzip-pretty row_build_p50_ms=0.005 row_build_p95_ms=0.110 callback_p50_ms=8.838 callback_p95_ms=9.265 max_visible_rows=26 syntax_roles=31",
+      "ACW_LARGE_CONTINUOUS_LAST_ROW_OK",
+      "ACW_LARGE_NATIVE_PEAK_CHILD_RSS_MIB=724.0"
+    ]
+  },
+  "other_checks": {
+    "workspace_tests_passed": 395,
+    "native_workflows_passed": [
+      "projects",
+      "comfort",
+      "chrome",
+      "removal",
+      "redirects",
+      "flow-ui",
+      "scoped-auth"
+    ],
+    "release_bundle_verified": true,
+    "format_checked": true,
+    "release_and_development_checked": true
+  },
+  "limitations": [
+    "No physical trackpad or GPU presentation timing",
+    "Windows/Linux not exercised on this Mac",
+    "Inactive-window cadence attempts were rejected, then repeated successfully after unlocking"
+  ]
+}

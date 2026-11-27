@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760">
+ <rect width="1120" height="760" fill="#14161a"/>
+ <style>text{font-family:Helvetica;font-size:14px;fill:#e6e8ec}.muted{fill:#9099a6}.mono{font-family:Menlo;font-size:13px}.title{font-size:20px;font-weight:600}.small{font-size:12px}</style>
+ <text x="32" y="38" class="title">ACW · Import and environments</text>
+ <text x="32" y="64" class="muted">Interaction mockup · existing dark surfaces, system fonts and warm neutral emphasis</text>
+ <rect x="32" y="88" width="1056" height="60" rx="8" fill="#1a1d23" stroke="#353a45"/>
+ <text x="52" y="113" class="small muted">REQUEST WORKSPACE</text>
+ <text x="52" y="135">Requests +</text><text x="236" y="125" class="mono">GET   {{base_url}}/users</text>
+ <rect x="793" y="103" width="164" height="30" rx="5" fill="#232730"/><text x="805" y="123">Environment: Local ▾</text>
+ <rect x="974" y="103" width="94" height="30" rx="5" fill="#d6d3ca"/><text x="1000" y="123" fill="#1c1c1a" style="fill:#1c1c1a">Send</text>
+ <rect x="32" y="178" width="512" height="453" rx="10" fill="#1a1d23" stroke="#353a45"/>
+ <text x="56" y="211" class="title">Import cURL</text><text x="56" y="239" class="muted">Open from the command palette or ⌘⇧I</text>
+ <rect x="56" y="258" width="464" height="155" rx="6" fill="#1e2128" stroke="#353a45"/>
+ <text x="72" y="287" class="mono">curl 'http://127.0.0.1:8080/echo' \</text>
+ <text x="72" y="313" class="mono">  -H 'Content-Type: application/json' \</text>
+ <text x="72" y="339" class="mono">  --data-raw '{"hello":"world"}'</text>
+ <text x="56" y="443" class="small muted">PREVIEW</text>
+ <text x="56" y="470" class="mono">POST  /echo</text><text x="56" y="497" class="muted">1 header · JSON body · TLS verification on</text>
+ <text x="56" y="531" class="small muted">Creates a new request. Review it before sending.</text>
+ <text x="56" y="552" class="small muted">Unsupported options appear here before import.</text>
+ <text x="300" y="602" class="muted">Cancel</text>
+ <rect x="370" y="580" width="150" height="34" rx="6" fill="#d6d3ca"/><text x="386" y="602" style="fill:#1c1c1a">Import request</text>
+ <rect x="568" y="178" width="520" height="453" rx="10" fill="#1a1d23" stroke="#353a45"/>
+ <text x="592" y="211" class="title">Environments</text><text x="592" y="239" class="muted">Reusable values for this workspace</text>
+ <rect x="592" y="258" width="472" height="38" rx="6" fill="#232730"/><text x="608" y="282">Local ▾</text><text x="993" y="282">+ New</text>
+ <text x="608" y="328" class="small muted">NAME</text><text x="802" y="328" class="small muted">VALUE</text>
+ <path d="M592 342H1064 M592 393H1064 M592 444H1064" stroke="#353a45"/>
+ <text x="608" y="373" class="mono">base_url</text><text x="802" y="373" class="mono">http://127.0.0.1:8080</text>
+ <text x="608" y="425" class="mono">access_token</text><text x="802" y="425" class="mono">••••••••</text><text x="974" y="425" class="small muted">Secret</text>
+ <text x="608" y="472" class="muted">+ Add variable</text>
+ <text x="592" y="522" class="small muted">Use {{name}} in a URL, header, body or auth field.</text>
+ <text x="592" y="545" class="small muted">Secret values stay in memory and clear on restart.</text>
+ <text x="853" y="602" class="muted">Cancel</text>
+ <rect x="929" y="580" width="135" height="34" rx="6" fill="#d6d3ca"/><text x="955" y="602" style="fill:#1c1c1a">Save changes</text>
+ <text x="32" y="674" class="muted">No new permanent panels. Import and environment editing are focused overlays.</text>
+ <text x="32" y="704" class="muted">Keyboard: Esc cancels · explicit primary action · inline validation · import never sends a request.</text>
+ <text x="32" y="734" class="small muted">Mockup only; application UI has not been edited.</text>
+</svg>
