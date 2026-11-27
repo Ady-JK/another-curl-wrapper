@@ -1,0 +1,19 @@
+[package]
+name = "acw-test-server"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Deterministic local HTTP endpoints for ACW tests and manual checks"
+
+[dependencies]
+axum = "0.8"
+async-compression = { version = "0.4", features = ["tokio", "gzip", "brotli"] }
+bytes = "1"
+futures-util = { version = "0.3", default-features = false }
+hyper-util = { version = "0.1", features = ["server-auto", "http1", "http2", "tokio", "service"] }
+rcgen = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time", "io-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
