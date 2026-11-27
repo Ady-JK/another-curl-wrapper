@@ -1,0 +1,57 @@
+[package]
+name = "acw"
+version = "0.1.0"
+edition = "2024"
+default-run = "acw"
+
+[workspace]
+members = ["test-lab/acw-test-server"]
+
+[features]
+default = ["desktop"]
+desktop = ["dep:gpui"]
+dev-lab = []
+
+[dependencies]
+anyhow = "1"
+cap-std = "4"
+cap-fs-ext = "4"
+async-compression = { version = "0.4", features = ["tokio", "gzip", "brotli"] }
+bytes = { version = "1.12.2" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "arbitrary_precision"] }
+unicode-segmentation = "1"
+libc = "0.2"
+uuid = { version = "1", features = ["v4"] }
+http-body-util = { version = "0.1.5" }
+hyper = { version = "1.13.0", features = ["client", "server", "http1", "http2"] }
+hyper-util = { version = "0.1.21", features = ["tokio"] }
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "time", "net", "io-util", "sync"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.5"
+x509-parser = "0.17"
+base64 = "0.22"
+url = { version = "2" }
+
+[dev-dependencies]
+acw-test-server = { path = "test-lab/acw-test-server" }
+tokio = { version = "1.54.1", features = ["macros", "net", "rt"] }
+
+[profile.release]
+strip = "debuginfo"
+
+[[bin]]
+name = "acw"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui = { version = "0.2.2", optional = true, default-features = false, features = ["font-kit", "macos-blade"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui = { version = "0.2.2", optional = true, default-features = false, features = ["wayland", "x11"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+gpui = { version = "0.2.2", optional = true, default-features = false, features = ["windows-manifest"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Memory"] }
