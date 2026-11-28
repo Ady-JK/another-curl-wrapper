@@ -80,6 +80,7 @@ fn real_store_restores_templates_and_definitions_but_requires_secrets_again() {
         folders: Vec::new(),
         version: FORMAT_VERSION,
         requests: vec![SavedRequest {
+            body_settings: None,
             auth_inherit: false,
             stable_id: String::new(),
             name: String::new(),

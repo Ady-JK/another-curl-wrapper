@@ -54,6 +54,7 @@ fn imported_credentials_are_redacted_by_the_real_workspace_store() {
         folders: Vec::new(),
         version: 1,
         requests: vec![SavedRequest {
+            body_settings: None,
             auth_inherit: false,
             stable_id: String::new(),
             name: String::new(),

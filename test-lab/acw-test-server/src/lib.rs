@@ -129,7 +129,16 @@ struct RedirectTo {
     code: Option<u16>,
 }
 
-async fn redirect_to(Query(query): Query<RedirectTo>) -> Response {
+async fn redirect_to(Query(query): Query<RedirectTo>, request: Request) -> Response {
+    // This fixture tests redirect method/body replay over reusable connections.
+    // Dropping an unread upload can close HTTP/1 after the response, racing the
+    // next hop. Early rejection is tested separately with a raw loopback peer.
+    if to_bytes(request.into_body(), MAX_ECHO_BODY_BYTES)
+        .await
+        .is_err()
+    {
+        return (StatusCode::PAYLOAD_TOO_LARGE, "body too large\n").into_response();
+    }
     let code = query.code.unwrap_or(302);
     match StatusCode::from_u16(code) {
         Ok(status) if matches!(code, 301 | 302 | 303 | 307 | 308) => redirect(status, &query.to),
