@@ -1,4 +1,5 @@
 //! Compact native chrome. All content surfaces below it remain opaque.
+use super::window_frame::chrome;
 use crate::{
     app::AcwApp,
     ui::{
@@ -10,12 +11,14 @@ use crate::{
 use gpui::{Context, FontWeight, WindowControlArea, div, prelude::*, px};
 
 impl AcwApp {
-    /// The OS window buttons occupy the leading padding on macOS.
+    /// All platforms use the same app-owned controls.
     pub(in crate::app) fn render_title_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         chrome()
             .gap_3()
+            .child(self.render_window_controls(cx))
             .child(
                 div()
+                    .window_control_area(WindowControlArea::Drag)
                     .text_sm()
                     .font_weight(FontWeight::SEMIBOLD)
                     .child("ACW"),
@@ -24,6 +27,7 @@ impl AcwApp {
             .child(
                 div()
                     .id("back-to-projects")
+                    .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .flex()
                     .items_center()
                     .gap_2()
@@ -46,10 +50,16 @@ impl AcwApp {
                     .child(icon(Icon::ChevronDown, px(13.), theme::TEXT_DIM))
                     .on_click(cx.listener(|this, _, _, cx| this.leave_project(cx))),
             )
-            .child(div().flex_1())
+            .child(
+                div()
+                    .flex_1()
+                    .h_full()
+                    .window_control_area(WindowControlArea::Drag),
+            )
             .child(
                 div()
                     .id("open-environments")
+                    .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .flex()
                     .items_center()
                     .gap_2()
@@ -83,6 +93,7 @@ impl AcwApp {
             .child(
                 div().flex().items_center().gap_1().child(
                     icon_button("open-actions", Icon::More)
+                        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
                         .size(px(32.))
                         .on_click(cx.listener(|this, _, w, cx| this.open_actions(w, cx))),
                 ),
@@ -94,6 +105,7 @@ impl AcwApp {
     ) -> impl IntoElement {
         chrome()
             .gap_4()
+            .child(self.render_window_controls(cx))
             .child(
                 div()
                     .flex_1()
@@ -103,6 +115,9 @@ impl AcwApp {
                     .gap_2()
                     .child(
                         icon_button("settings-back", Icon::Back)
+                            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                                cx.stop_propagation()
+                            })
                             .size(px(32.))
                             .on_click(cx.listener(|this, _, _, cx| this.close_app_settings(cx))),
                     )
@@ -121,12 +136,14 @@ impl AcwApp {
             )
             .child(
                 div()
+                    .window_control_area(WindowControlArea::Drag)
                     .text_sm()
                     .font_weight(FontWeight::SEMIBOLD)
                     .child("Settings"),
             )
             .child(
                 div()
+                    .window_control_area(WindowControlArea::Drag)
                     .flex_1()
                     .min_w_0()
                     .flex()
@@ -136,19 +153,6 @@ impl AcwApp {
                     .child(self.save_status()),
             )
     }
-}
-fn chrome() -> gpui::Div {
-    div()
-        .window_control_area(WindowControlArea::Drag)
-        .flex()
-        .flex_none()
-        .items_center()
-        .h(px(52.))
-        .w_full()
-        .pl(px(if cfg!(target_os = "macos") { 84. } else { 16. }))
-        .pr_4()
-        .border_b_1()
-        .border_color(rgb(theme::BORDER))
 }
 fn separator() -> gpui::Div {
     div()

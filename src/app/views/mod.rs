@@ -67,3 +67,4 @@ mod body_editor;
 mod body_form;
 
 mod body_upload;
+pub(in crate::app) mod window_frame;

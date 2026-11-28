@@ -92,22 +92,31 @@ impl AcwApp {
             .flex_col()
             .bg(rgb(theme::BG_WINDOW))
             .child(
-                div()
-                    .h(px(50.))
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .pl(px(if cfg!(target_os = "macos") { 84. } else { 24. }))
-                    .pr_6()
+                super::window_frame::chrome()
+                    .gap_3()
+                    .child(self.render_window_controls(cx))
                     .child(
                         div()
+                            .window_control_area(gpui::WindowControlArea::Drag)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_sm()
                             .child("ACW"),
                     )
-                    .child(icon_button("launcher-settings", Icon::Gear).on_click(
-                        cx.listener(|this, _, window, cx| this.open_settings(window, cx)),
-                    )),
+                    .child(
+                        div()
+                            .flex_1()
+                            .h_full()
+                            .window_control_area(gpui::WindowControlArea::Drag),
+                    )
+                    .child(
+                        icon_button("launcher-settings", Icon::Gear)
+                            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                                cx.stop_propagation()
+                            })
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.open_settings(window, cx)),
+                            ),
+                    ),
             )
             .child(
                 div()

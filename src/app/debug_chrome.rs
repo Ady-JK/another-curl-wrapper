@@ -5,6 +5,48 @@ use gpui::Context;
 impl AcwApp {
     pub(super) fn debug_chrome_step(&mut self, name: &str, cx: &mut Context<Self>) -> bool {
         match name {
+            "windowmaximized" => self.with_window(cx, |_, w, _| {
+                assert!(w.is_maximized(), "startup and green control must maximize");
+                assert!(
+                    !w.is_fullscreen(),
+                    "maximize must keep desktop panels available"
+                );
+                #[cfg(target_os = "macos")]
+                assert!(crate::windowing::system_buttons_hidden(w));
+                eprintln!("ACW_WINDOW_MAXIMIZED_APP_CONTROLS_OK");
+            }),
+            "windowzoom" => self.with_window(cx, |_, w, _| crate::windowing::toggle_maximize(w)),
+            "windowrestored" => self.with_window(cx, |_, w, _| {
+                assert!(!w.is_maximized() && !w.is_fullscreen());
+                let viewport = w.viewport_size();
+                assert!(viewport.width > gpui::px(600.) && viewport.height > gpui::px(350.));
+                #[cfg(target_os = "macos")]
+                assert!(crate::windowing::system_buttons_hidden(w));
+                eprintln!("ACW_WINDOW_RESTORED_APP_CONTROLS_OK");
+            }),
+            "windowresize" => self.with_window(cx, |_, w, _| {
+                w.resize(gpui::size(gpui::px(1000.), gpui::px(700.)));
+            }),
+            "windowresized" => self.with_window(cx, |_, w, _| {
+                assert_eq!(
+                    w.viewport_size(),
+                    gpui::size(gpui::px(1000.), gpui::px(700.))
+                );
+                eprintln!("ACW_WINDOW_RESIZED_OK");
+            }),
+            "windowminimize" => self.with_window(cx, |_, w, _| w.minimize_window()),
+            #[cfg(target_os = "macos")]
+            "windowminimized" => self.with_window(cx, |_, w, _| {
+                assert!(crate::windowing::is_minimized(w));
+                crate::windowing::restore_minimized(w);
+                eprintln!("ACW_WINDOW_MINIMIZED_OK");
+            }),
+            #[cfg(target_os = "macos")]
+            "windowvisible" => self.with_window(cx, |_, w, _| {
+                assert!(!crate::windowing::is_minimized(w));
+                assert!(crate::windowing::system_buttons_hidden(w));
+                eprintln!("ACW_WINDOW_DEMINIMIZED_OK");
+            }),
             "chromecheck" => self.with_window(cx, |this, w, cx| {
                 let tabs = this.open_tabs.clone();
                 let count = this.requests.len();

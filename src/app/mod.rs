@@ -414,6 +414,18 @@ impl Render for AcwApp {
             "AcwApp"
         };
         let root = div()
+            .map(|root| {
+                let root = root.capture_any_mouse_down(|event, window, cx| {
+                    if event.button == MouseButton::Left {
+                        if let Some(edge) = views::window_frame::resize_edge(window, event.position)
+                        {
+                            window.start_window_resize(edge);
+                            cx.stop_propagation();
+                        }
+                    }
+                });
+                root
+            })
             .key_context(context)
             .track_focus(&self.focus_handle)
             .on_mouse_move(cx.listener(|this, e, w, cx| {
@@ -448,6 +460,7 @@ impl Render for AcwApp {
                 .child(self.render_app_settings(window, cx))
                 .children(self.render_toast())
                 .children(self.render_overlay(window, cx))
+                .children(views::window_frame::resize_handles(window))
                 .into_any_element();
         }
         if self.projects.active.is_none() && self.view != MainView::Settings {
@@ -455,6 +468,7 @@ impl Render for AcwApp {
                 .child(self.render_project_picker(cx))
                 .children(self.render_toast())
                 .children(self.render_overlay(window, cx))
+                .children(views::window_frame::resize_handles(window))
                 .into_any_element();
         }
         let workbench = actions::register(root, cx)
@@ -472,6 +486,7 @@ impl Render for AcwApp {
             .child(self.render_status_bar(cx))
             .children(self.render_toast())
             .children(self.render_overlay(window, cx));
+        let workbench = workbench.children(views::window_frame::resize_handles(window));
         let animate = self.sidebar_motion.is_some();
         #[cfg(debug_assertions)]
         let animate = animate || self.large_probe.remaining > 0;
