@@ -25,7 +25,11 @@ impl AcwApp {
         let overlay = self.overlay?;
         if matches!(
             overlay,
-            Overlay::Actions | Overlay::EnvironmentPicker | Overlay::TabMenu
+            Overlay::Actions
+                | Overlay::EnvironmentPicker
+                | Overlay::TabMenu
+                | Overlay::BodyMode(_)
+                | Overlay::BodyPartKind(_, _)
         ) || (overlay == Overlay::Organization
             && matches!(
                 self.organization.mode,
@@ -36,10 +40,14 @@ impl AcwApp {
             return Some(self.render_floating_menu(window, cx));
         }
         let card = match overlay {
-            Overlay::Actions | Overlay::EnvironmentPicker | Overlay::TabMenu => unreachable!(),
+            Overlay::Actions
+            | Overlay::EnvironmentPicker
+            | Overlay::TabMenu
+            | Overlay::BodyMode(_)
+            | Overlay::BodyPartKind(_, _) => unreachable!(),
             Overlay::ScopeSettings => self.render_scope_settings(cx).into_any_element(),
             Overlay::Organization => self.render_organization_card(cx).into_any_element(),
-            Overlay::FontPicker => self.render_font_picker(cx).into_any_element(),
+            Overlay::FontPicker => self.render_font_picker(window, cx).into_any_element(),
             Overlay::Collection => self.render_collection_card(cx).into_any_element(),
             Overlay::Palette => self.render_palette_card(cx).into_any_element(),
             Overlay::CurlImport => self.render_curl_import_card(cx).into_any_element(),

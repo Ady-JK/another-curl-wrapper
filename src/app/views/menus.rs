@@ -43,6 +43,45 @@ impl AcwApp {
                 cx.listener(|_, _, _, cx| cx.stop_propagation()),
             );
         match self.overlay {
+            Some(Overlay::BodyMode(id)) => {
+                for (index, mode) in acw::domain::body::BodyMode::ALL.into_iter().enumerate() {
+                    let selected = self
+                        .draft(id)
+                        .is_some_and(|d| d.body_editor.settings.mode == mode);
+                    menu = menu.child(
+                        menu_item(
+                            ("body-mode", index),
+                            if selected { Icon::Check } else { Icon::File },
+                            mode.label(),
+                        )
+                        .on_click(cx.listener(move |this, _, w, cx| {
+                            this.set_body_mode(id, mode, cx);
+                            this.close_overlay(w, cx);
+                        })),
+                    );
+                }
+            }
+            Some(Overlay::BodyPartKind(id, row)) => {
+                for (index, kind) in [
+                    acw::domain::body::PartKind::Text,
+                    acw::domain::body::PartKind::File,
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    menu = menu.child(
+                        menu_item(
+                            ("body-kind", index),
+                            Icon::File,
+                            if index == 0 { "Text" } else { "File…" },
+                        )
+                        .on_click(cx.listener(move |this, _, w, cx| {
+                            this.set_body_part_kind(id, row, kind, w, cx)
+                        })),
+                    );
+                }
+            }
+
             Some(Overlay::TabMenu) => {
                 menu = self.render_tab_actions(menu, cx);
             }

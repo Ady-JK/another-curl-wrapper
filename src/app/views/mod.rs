@@ -62,3 +62,8 @@ mod capture_detail;
 mod capture_list;
 mod request_curl;
 mod response_headers;
+
+mod body_editor;
+mod body_form;
+
+mod body_upload;

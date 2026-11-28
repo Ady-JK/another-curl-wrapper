@@ -10,7 +10,7 @@ use super::sidebar::spinner;
 use crate::app::AcwApp;
 use crate::app::request::{RequestDraft, RequestTab, RowKind};
 use crate::ui::{
-    components::{empty_state, primary_button, secondary_button, tab},
+    components::{primary_button, tab},
     icons::{Icon, icon},
     theme,
 };
@@ -69,7 +69,9 @@ impl AcwApp {
                 .into_any_element(),
             RequestTab::Auth => self.render_auth_tab(draft, cx).into_any_element(),
             RequestTab::Settings => self.render_settings_tab(draft, cx).into_any_element(),
-            RequestTab::Body => self.render_body_editor(draft, cx).into_any_element(),
+            RequestTab::Body => self
+                .render_body_editor(draft, window, cx)
+                .into_any_element(),
             RequestTab::Curl => self.render_curl(draft, cx).into_any_element(),
         };
 
@@ -303,85 +305,6 @@ impl AcwApp {
             picker = picker.child(deferred(menu).with_priority(1));
         }
         picker
-    }
-
-    fn render_body_editor(&self, draft: &RequestDraft, cx: &mut Context<Self>) -> impl IntoElement {
-        if !draft.method.allows_body() && draft.body.read(cx).text().is_empty() {
-            return empty_state(
-                Icon::File,
-                format!("{} requests have no body", draft.method),
-                Some("Choose POST, PUT, PATCH, or DELETE to send a body."),
-            )
-            .into_any_element();
-        }
-
-        div()
-            .flex()
-            .flex_col()
-            .flex_1()
-            .min_h_0()
-            .p_4()
-            .gap_2()
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .justify_between()
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(rgb(theme::TEXT_MUTED))
-                            .child("Request body"),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .gap_2()
-                            .child(
-                                secondary_button(
-                                    "format-json",
-                                    if self.body_format.pending == Some(draft.id) {
-                                        "Formatting…"
-                                    } else {
-                                        "Format JSON"
-                                    },
-                                )
-                                .border_0()
-                                .on_click(
-                                    cx.listener(|this, _, _, cx| this.format_request_body(cx)),
-                                ),
-                            )
-                            .when(
-                                self.body_format
-                                    .undo
-                                    .as_ref()
-                                    .is_some_and(|(id, _, _)| *id == draft.id),
-                                |s| {
-                                    s.child(
-                                        secondary_button("undo-format-json", "Undo format")
-                                            .border_0()
-                                            .on_click(cx.listener(|this, _, _, cx| {
-                                                this.undo_body_format(cx)
-                                            })),
-                                    )
-                                },
-                            ),
-                    ),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_1()
-                    .min_h_0()
-                    .p_3()
-                    .rounded_lg()
-                    .bg(rgb(theme::BG_INPUT))
-                    .border_1()
-                    .border_color(rgb(theme::BORDER))
-                    .child(draft.body.clone()),
-            )
-            .into_any_element()
     }
 }
 

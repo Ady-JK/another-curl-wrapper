@@ -211,20 +211,30 @@ impl AcwApp {
                 .child(secondary_button("reset-layout","Reset layout").border_0().on_click(cx.listener(|this,_,_,cx|this.reset_layout(cx)))))
             .child(div().text_xs().text_color(rgb(theme::TEXT_DIM)).child("Fonts come from this device. Missing saved fonts use a system fallback. Drag dividers to resize; double-click to reset one."))
     }
-    pub(in crate::app) fn render_font_picker(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(in crate::app) fn render_font_list(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let fonts = self.filtered_fonts(cx);
         let count = fonts.len();
-        let target = self.appearance_editor.target;
-        let list = uniform_list(
+        #[cfg(debug_assertions)]
+        self.appearance_editor.rendered_font_count.set(count);
+        uniform_list(
             "installed-fonts",
             count,
-            cx.processor(move |_, range: std::ops::Range<usize>, _, cx| {
+            cx.processor(move |app, range: std::ops::Range<usize>, window, cx| {
+                #[cfg(not(target_os = "macos"))]
+                let _ = (&app, &window);
+                #[cfg(target_os = "macos")]
+                app.prepare_font_previews(
+                    &fonts[range.start..(range.end + 8).min(fonts.len())],
+                    window.scale_factor(),
+                    cx,
+                );
                 range
                     .filter_map(|i| fonts.get(i))
                     .map(|font| {
                         let selected = font.clone();
                         div()
                             .id(SharedString::from(format!("font-{font}")))
+                            .w_full()
                             .h(px(36.))
                             .px_3()
                             .flex()
@@ -233,12 +243,20 @@ impl AcwApp {
                             .cursor_pointer()
                             .hover(|s| s.bg(rgb(theme::BG_HOVER)))
                             .child(div().text_sm().flex_1().truncate().child(font.clone()))
-                            .child(
-                                div()
-                                    .font_family(font.clone())
-                                    .text_size(px(16.))
-                                    .child("Aa 123"),
-                            )
+                            .child({
+                                #[cfg(target_os = "macos")]
+                                {
+                                    app.font_preview(font, window)
+                                }
+                                #[cfg(not(target_os = "macos"))]
+                                {
+                                    div()
+                                        .font_family(font.clone())
+                                        .text_size(px(16.))
+                                        .child("Aa 123")
+                                        .into_any_element()
+                                }
+                            })
                             .on_click(cx.listener(move |this, _, w, cx| {
                                 this.choose_font(Some(selected.clone()), w, cx)
                             }))
@@ -247,7 +265,15 @@ impl AcwApp {
             }),
         )
         .map(|s| crate::ui::scroll_audit::uniform(s, "font-picker"))
-        .h(px(310.));
+        .h(px(310.))
+    }
+    pub(in crate::app) fn render_font_picker(
+        &self,
+        window: &gpui::Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let count = self.filtered_fonts(cx).len();
+        let target = self.appearance_editor.target;
         super::overlay::card(620., cx)
             .p_4()
             .gap_3()
@@ -284,7 +310,7 @@ impl AcwApp {
                         .child("No installed fonts match."),
                 )
             })
-            .child(list)
+            .child(self.scroll_region(crate::app::scroll_regions::Kind::FontList, window))
             .child(
                 div().flex().justify_end().child(
                     secondary_button("font-cancel", "Cancel")
