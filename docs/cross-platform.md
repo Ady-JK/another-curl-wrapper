@@ -1,6 +1,6 @@
 # Desktop platforms
 
-ACW keeps Rust and GPUI 0.2.2. The manifest selects Metal/Blade plus font-kit on macOS, X11/Wayland on Linux, and the Windows backend/manifest on Windows. The default `desktop` feature builds the native app; `--no-default-features` builds the transport/storage library without a display server.
+ACW keeps Rust and GPUI 0.2.2. The manifest selects native Metal with runtime shaders plus font-kit on macOS, X11/Wayland on Linux, and the Windows backend/manifest on Windows. The default `desktop` feature builds the native app; `--no-default-features` builds the transport/storage library without a display server.
 
 ## Build on the destination OS
 

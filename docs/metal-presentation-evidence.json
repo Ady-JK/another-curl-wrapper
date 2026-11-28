@@ -1,0 +1,337 @@
+{
+  "measurement": "Metal drawable presentedTime with isolated scene-revision observer",
+  "build": "optimized diagnostic; shipping code excludes fixtures",
+  "platform": "macOS; connected screen maximum 120 Hz",
+  "input": "one in-process GPUI wheel event per native display callback; no synthetic OS input",
+  "setup": "PID-scoped activation; native scheduling; no setup draws; refresh allowed before measurement",
+  "scope": "short sustained samples; no universal FPS guarantee",
+  "unresolved": [
+    "One 16.7 ms interval each in the first tiny-token and gzip 255 MiB presentation run; strict gate failed and investigation continues",
+    "Windows and Linux native validation unavailable on this Mac"
+  ],
+  "phases": [
+    {
+      "region": "recent-runs-list",
+      "selected_layer": 1,
+      "layers_observed": [
+        1
+      ],
+      "trim_ms": 200,
+      "target_hz": 120,
+      "presented_frames": 214,
+      "valid": true,
+      "target_met": true,
+      "presented_fps": 119.99959718440049,
+      "scene_update_fps": 119.99959718440049,
+      "zero_time_callbacks": 0,
+      "duplicate_present_times": 0,
+      "distinct_scenes": 214,
+      "interval_p50_ms": 8.333374993526377,
+      "interval_p95_ms": 8.33341667021159,
+      "interval_p99_ms": 8.33345833234489,
+      "max_interval_ms": 8.333458346896805,
+      "missed_refresh_intervals": 0,
+      "input_schedule": "display-frame",
+      "forced_draw": false,
+      "forced_refresh": false,
+      "input_events": 253,
+      "app_renders": 252,
+      "sampled_offset_range_y": [
+        -1363.0,
+        0.0
+      ]
+    },
+    {
+      "region": "flow-detail-content",
+      "selected_layer": 1,
+      "layers_observed": [
+        1
+      ],
+      "trim_ms": 200,
+      "target_hz": 120,
+      "presented_frames": 214,
+      "valid": true,
+      "target_met": true,
+      "presented_fps": 119.99960563511291,
+      "scene_update_fps": 119.99960563511291,
+      "zero_time_callbacks": 0,
+      "duplicate_present_times": 0,
+      "distinct_scenes": 214,
+      "interval_p50_ms": 8.333374993526377,
+      "interval_p95_ms": 8.33341667021159,
+      "interval_p99_ms": 8.33345833234489,
+      "max_interval_ms": 8.333458346896805,
+      "missed_refresh_intervals": 0,
+      "input_schedule": "display-frame",
+      "forced_draw": false,
+      "forced_refresh": false,
+      "input_events": 253,
+      "app_renders": 252,
+      "sampled_offset_range_y": [
+        -145.0,
+        0.0
+      ]
+    },
+    {
+      "region": "font-picker",
+      "selected_layer": 1,
+      "layers_observed": [
+        1
+      ],
+      "trim_ms": 200,
+      "target_hz": 120,
+      "presented_frames": 340,
+      "valid": true,
+      "target_met": true,
+      "presented_fps": 119.99972743497418,
+      "scene_update_fps": 119.99972743497418,
+      "zero_time_callbacks": 0,
+      "duplicate_present_times": 0,
+      "distinct_scenes": 340,
+      "interval_p50_ms": 8.333333331393078,
+      "interval_p95_ms": 8.333416684763506,
+      "interval_p99_ms": 8.33345833234489,
+      "max_interval_ms": 8.33345836144872,
+      "missed_refresh_intervals": 0
+    },
+    {
+      "region": "font-picker",
+      "selected_layer": 1,
+      "layers_observed": [
+        1
+      ],
+      "trim_ms": 200,
+      "target_hz": 120,
+      "presented_frames": 340,
+      "valid": true,
+      "target_met": true,
+      "presented_fps": 119.99972743497418,
+      "scene_update_fps": 119.99972743497418,
+      "zero_time_callbacks": 0,
+      "duplicate_present_times": 0,
+      "distinct_scenes": 340,
+      "interval_p50_ms": 8.333333331393078,
+      "interval_p95_ms": 8.333416684763506,
+      "interval_p99_ms": 8.33345833234489,
+      "max_interval_ms": 8.33345833234489,
+      "missed_refresh_intervals": 0
+    }
+  ],
+  "font_preview_before": [
+    {
+      "region": "font-picker",
+      "selected_layer": 1,
+      "layers_observed": [
+        1
+      ],
+      "trim_ms": 200,
+      "target_hz": 120,
+      "presented_frames": 325,
+      "valid": true,
+      "target_met": false,
+      "presented_fps": 113.68383989044645,
+      "scene_update_fps": 113.68383989044645,
+      "zero_time_callbacks": 0,
+      "duplicate_present_times": 0,
+      "distinct_scenes": 325,
+      "interval_p50_ms": 8.333374993526377,
+      "interval_p95_ms": 8.33345833234489,
+      "interval_p99_ms": 25.000041670864448,
+      "max_interval_ms": 41.6667499957839,
+      "missed_refresh_intervals": 11,
+      "input_schedule": "display-frame",
+      "forced_draw": false,
+      "forced_refresh": false,
+      "input_events": 355,
+      "app_renders": 354,
+      "sampled_offset_range_y": [
+        -2573.75,
+        0.0
+      ]
+    },
+    {
+      "region": "font-picker",
+      "selected_layer": 1,
+      "layers_observed": [
+        1
+      ],
+      "trim_ms": 200,
+      "target_hz": 120,
+      "presented_frames": 339,
+      "valid": true,
+      "target_met": true,
+      "presented_fps": 119.9996076935375,
+      "scene_update_fps": 119.9996076935375,
+      "zero_time_callbacks": 0,
+      "duplicate_present_times": 0,
+      "distinct_scenes": 339,
+      "interval_p50_ms": 8.333374993526377,
+      "interval_p95_ms": 8.33341667021159,
+      "interval_p99_ms": 8.33345833234489,
+      "max_interval_ms": 8.33345833234489,
+      "missed_refresh_intervals": 0,
+      "input_schedule": "display-frame",
+      "forced_draw": false,
+      "forced_refresh": false,
+      "input_events": 377,
+      "app_renders": 376,
+      "sampled_offset_range_y": [
+        -2733.25,
+        0.0
+      ]
+    }
+  ],
+  "font_preview_current": {
+    "source_sha256": "e19d1dbc9854feaedc9df828ab05d86c2563e870fad222c8cf1ada5949f2f4bd",
+    "source_manifest_sha256": "19f8b47c2cd597fdc98521291d4728a9025b11d363aa932966841e4600af5890",
+    "font_preview_cache": [
+      {
+        "bytes": 3956736,
+        "entries": 95,
+        "completed": 95,
+        "failed": 3,
+        "queued": 0,
+        "worker": false
+      }
+    ],
+    "setup_forced_draw": false,
+    "implementation": "single CoreText worker; 8 MiB/192-entry cache; display-resolution images; visible rows plus bounded lookahead"
+  },
+  "large_json_baseline": {
+    "status": "failed",
+    "size_bytes": 267386880,
+    "source_sha256": "f71a2a52b2764e435f4f072c78fa6098867e1161c1d23445bff6d0c81ed316f8",
+    "shapes": [
+      {
+        "shape": "records",
+        "phases": [
+          {
+            "region": "response-body",
+            "selected_layer": 1,
+            "layers_observed": [
+              1
+            ],
+            "trim_ms": 200,
+            "target_hz": 120,
+            "presented_frames": 340,
+            "valid": true,
+            "target_met": true,
+            "presented_fps": 119.9996796472358,
+            "scene_update_fps": 119.9996796472358,
+            "zero_time_callbacks": 0,
+            "duplicate_present_times": 0,
+            "distinct_scenes": 340,
+            "interval_p50_ms": 8.333374978974462,
+            "interval_p95_ms": 8.333416684763506,
+            "interval_p99_ms": 8.333416684763506,
+            "max_interval_ms": 8.33345833234489,
+            "missed_refresh_intervals": 0
+          },
+          {
+            "region": "response-body",
+            "selected_layer": 1,
+            "layers_observed": [
+              1
+            ],
+            "trim_ms": 200,
+            "target_hz": 120,
+            "presented_frames": 339,
+            "valid": true,
+            "target_met": true,
+            "presented_fps": 119.99968047369178,
+            "scene_update_fps": 119.99968047369178,
+            "zero_time_callbacks": 0,
+            "duplicate_present_times": 0,
+            "distinct_scenes": 339,
+            "interval_p50_ms": 8.333333360496908,
+            "interval_p95_ms": 8.333416684763506,
+            "interval_p99_ms": 8.33345833234489,
+            "max_interval_ms": 8.337083330843598,
+            "missed_refresh_intervals": 0
+          }
+        ]
+      },
+      {
+        "shape": "string",
+        "phases": [
+          {
+            "region": "response-body",
+            "selected_layer": 1,
+            "layers_observed": [
+              1
+            ],
+            "trim_ms": 200,
+            "target_hz": 120,
+            "presented_frames": 339,
+            "valid": true,
+            "target_met": true,
+            "presented_fps": 119.9996804749317,
+            "scene_update_fps": 119.9996804749317,
+            "zero_time_callbacks": 0,
+            "duplicate_present_times": 0,
+            "distinct_scenes": 339,
+            "interval_p50_ms": 8.333374978974462,
+            "interval_p95_ms": 8.333416684763506,
+            "interval_p99_ms": 8.33345833234489,
+            "max_interval_ms": 8.339916676050052,
+            "missed_refresh_intervals": 0
+          }
+        ]
+      },
+      {
+        "shape": "tiny",
+        "phases": [
+          {
+            "region": "response-body",
+            "selected_layer": 1,
+            "layers_observed": [
+              1
+            ],
+            "trim_ms": 200,
+            "target_hz": 120,
+            "presented_frames": 338,
+            "valid": true,
+            "target_met": false,
+            "presented_fps": 119.64465183323706,
+            "scene_update_fps": 119.64465183323706,
+            "zero_time_callbacks": 0,
+            "duplicate_present_times": 0,
+            "distinct_scenes": 338,
+            "interval_p50_ms": 8.333333360496908,
+            "interval_p95_ms": 8.333416684763506,
+            "interval_p99_ms": 8.33345833234489,
+            "max_interval_ms": 16.666749987052754,
+            "missed_refresh_intervals": 1
+          }
+        ]
+      },
+      {
+        "shape": "gzip",
+        "phases": [
+          {
+            "region": "response-body",
+            "selected_layer": 1,
+            "layers_observed": [
+              1
+            ],
+            "trim_ms": 200,
+            "target_hz": 120,
+            "presented_frames": 339,
+            "valid": true,
+            "target_met": false,
+            "presented_fps": 119.64570005521706,
+            "scene_update_fps": 119.64570005521706,
+            "zero_time_callbacks": 0,
+            "duplicate_present_times": 0,
+            "distinct_scenes": 339,
+            "interval_p50_ms": 8.333333360496908,
+            "interval_p95_ms": 8.333416684763506,
+            "interval_p99_ms": 8.33345833234489,
+            "max_interval_ms": 16.66670831036754,
+            "missed_refresh_intervals": 1
+          }
+        ]
+      }
+    ]
+  }
+}

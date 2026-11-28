@@ -1,0 +1,53 @@
+{
+  "observations": [
+    {
+      "bytes": 65536,
+      "kind": "ascii",
+      "input": "controller",
+      "forced_draw": true,
+      "first_scene_ms": 6.014167,
+      "p50_ms": 1.6713330000000002,
+      "p95_ms": 2.307958,
+      "samples": 16
+    },
+    {
+      "bytes": 65536,
+      "kind": "unicode",
+      "input": "controller",
+      "forced_draw": true,
+      "first_scene_ms": 53.803666,
+      "p50_ms": 0.46541699999999997,
+      "p95_ms": 1.034917,
+      "samples": 16
+    },
+    {
+      "bytes": 262144,
+      "kind": "ascii",
+      "input": "controller",
+      "forced_draw": true,
+      "first_scene_ms": 4.297541,
+      "p50_ms": 1.750291,
+      "p95_ms": 2.913,
+      "samples": 16
+    },
+    {
+      "bytes": 2097152,
+      "kind": "ascii",
+      "input": "controller",
+      "forced_draw": true,
+      "first_scene_ms": 37.642375,
+      "p50_ms": 6.052875,
+      "p95_ms": 7.2572920000000005,
+      "samples": 16
+    }
+  ],
+  "presented_fps_measured": false,
+  "source_sha256": "14a8a2c8083b3de62ba0b9a384107accb120f84b27e71331eb94f194a1c455d4",
+  "optimized_diagnostics": true,
+  "renderer": "configured",
+  "source_manifest_sha256": "085649fa930b174deb9fc20178ff5f26b26559752da664711f7f5a12826cea6a",
+  "date": "2026-11-27",
+  "scope": "Synthetic editable single-line request bodies in optimized native Metal diagnostic",
+  "limitation": "Explicit CPU scene draws, controller input, no GPU presentation measurement. First layout includes native shaping; results vary by font and machine.",
+  "first_scene_forced_refresh": true
+}

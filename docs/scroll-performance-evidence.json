@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-27",
+  "scope": "Optimized diagnostic CPU microbenchmarks with real in-process GPUI wheel dispatch; three window sizes, dark and light/larger fonts",
+  "source_sha256": "13e2b032d1b2622f525399381b03b21a3905b7a99c9a39b67703bcbcfd90a491",
+  "source_manifest_sha256": "085649fa930b174deb9fc20178ff5f26b26559752da664711f7f5a12826cea6a",
+  "forced_refresh_during_event": false,
+  "forced_scene_draw": true,
+  "model_effects_flushed_before_draw": true,
+  "yield_between_dispatch_and_draw": false,
+  "presented_fps_measured": false,
+  "reports": 12,
+  "surface_cases": 324,
+  "sampled_surface_cases": 318,
+  "samples_per_sampled_surface": 12,
+  "wheel_batches": 966,
+  "wheel_events": 4464,
+  "budget_ms": 8.333333333333334,
+  "all_sampled_p95_within_cpu_budget": true,
+  "worst_event_and_scene_p95_ms": 4.894084,
+  "worst_sampled_cases": [
+    {
+      "case": "wide/move",
+      "key": "organization-body",
+      "event_scene_p95_ms": 4.894084,
+      "scene_p95_ms": 4.85675
+    },
+    {
+      "case": "tiny/auth",
+      "key": "auth-tab",
+      "event_scene_p95_ms": 4.7940830000000005,
+      "scene_p95_ms": 4.784292
+    },
+    {
+      "case": "compact/move",
+      "key": "organization-body",
+      "event_scene_p95_ms": 4.211042,
+      "scene_p95_ms": 4.173458
+    },
+    {
+      "case": "wide/move",
+      "key": "organization-body",
+      "event_scene_p95_ms": 3.741625,
+      "scene_p95_ms": 3.713209
+    },
+    {
+      "case": "wide/palette",
+      "key": "command-palette",
+      "event_scene_p95_ms": 3.6922080000000004,
+      "scene_p95_ms": 3.6608330000000002
+    }
+  ],
+  "limitations": "CPU microbenchmarks explicitly draw scenes; they do not measure displayed FPS, shader startup or physical input. Forced-refresh baselines bypass caches and are a different protocol."
+}

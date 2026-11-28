@@ -6,6 +6,7 @@ Open **Settings → Appearance** from the gear or the command palette. Appearanc
 - **Interface font and base size:** navigation, labels and menus; 12–22 px.
 - **Editor font and size:** URLs, request fields, cURL and response text; 10–26 px.
 - Choose from searchable **installed fonts**, with a sample preview. No fonts are downloaded. A missing saved font uses a system fallback and is labelled unavailable in Settings.
+- On macOS, samples load in the background without blocking selection. A quiet placeholder holds their space until ready; an unavailable preview leaves the font selectable. Preview images stay in memory.
 - Use the size steppers, or type a size and press Enter or move focus away. Valid pending sizes also commit on normal quit. Invalid sizes leave the last applied value intact.
 - **Reset typography** restores fonts/sizes while keeping the selected theme. **Reset layout** restores pane geometry and visibility while keeping typography, theme, shortcut-hint preference and request data.
 
@@ -44,7 +45,7 @@ focus notifications. These are controller/scene checks, not synthetic OS input
 or display-FPS measurements. Physical scrolling, dragging, focus and motion feel
 still need a hands-on pass.
 
-These are native controller/render execution checks, not automated physical mouse gestures or pixel inspection. macOS window capture is unavailable on this machine. Final appearance, real dragging/typing, IME and accessibility checks remain manual; Windows/Linux native execution still requires those systems.
+These are native controller/render execution checks, not automated physical mouse gestures or pixel inspection. ACW-only window captures have been inspected for the font picker in dark and light modes; captures were deleted afterward. Final appearance, real dragging/typing, IME and accessibility checks remain manual; Windows/Linux native execution still requires those systems.
 
 Settings opens as a full page, preserving the current request tabs and returning to the previous view. Reduce motion disables decorative movement and stops rotating progress icons. Turn off Translucent chrome for solid window surfaces. Native window blur is currently enabled only on macOS; other platforms keep opaque chrome. Editor and response content always stays opaque.
 

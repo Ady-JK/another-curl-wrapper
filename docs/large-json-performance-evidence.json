@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-27",
+  "scope": "Synthetic 255 MiB loopback responses in optimized diagnostic native Metal app",
+  "source_sha256": "ecce8747315d0b137cb8e166225a52ba7ac53b1f85225665517801fea2c58708",
+  "source_manifest_sha256": "085649fa930b174deb9fc20178ff5f26b26559752da664711f7f5a12826cea6a",
+  "forced_scene_draw": true,
+  "presented_fps_measured": false,
+  "cases": [
+    {
+      "case": "records-pretty",
+      "scene_cpu_p50_ms": 3.976,
+      "scene_cpu_p95_ms": 5.25
+    },
+    {
+      "case": "records-raw",
+      "scene_cpu_p50_ms": 4.376,
+      "scene_cpu_p95_ms": 5.667
+    },
+    {
+      "case": "raw-light-font22",
+      "scene_cpu_p50_ms": 3.481,
+      "scene_cpu_p95_ms": 5.006
+    },
+    {
+      "case": "string-pretty",
+      "scene_cpu_p50_ms": 4.202,
+      "scene_cpu_p95_ms": 5.206
+    },
+    {
+      "case": "tiny-pretty",
+      "scene_cpu_p50_ms": 3.912,
+      "scene_cpu_p95_ms": 5.203
+    },
+    {
+      "case": "gzip-pretty",
+      "scene_cpu_p50_ms": 4.029,
+      "scene_cpu_p95_ms": 5.331
+    }
+  ],
+  "peak_child_rss_mib": 639.8,
+  "checks": "continuous end-of-document access, Raw and Pretty, syntax roles, tail search, light theme and size 22, horizontal access, cancellation and received/decoded body limits",
+  "limitation": "CPU scene timings exclude GPU presentation, explicit fixture waits and payload preparation; they do not prove 120 displayed FPS."
+}

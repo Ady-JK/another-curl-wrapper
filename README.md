@@ -13,6 +13,7 @@ Send a request, then see exactly what came back and where the time went.
 **Requests**
 - Side-by-side request and response panes with independent scrolling, a stacked layout, collapsible panes/sidebar and saved layout preferences. Tabs, a method picker (GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS), and an editable URL.
 - **Params**, **Headers**, **Body**, **Auth**, and per-request **Settings** tabs. Params stay in sync with the URL's query both ways.
+- **Body modes**: None, JSON, Text, XML, URL-encoded forms, multipart fields/files, and binary uploads. Drafts survive mode changes. Files stream in 64 KiB chunks; native file selection and file drops are session-only. JSON/XML get syntax colors and background checks; `{{` suggests environment names without exposing values. See [body editing and upload behavior](docs/request-bodies.md).
 - **Auth**: None, Basic, Bearer, or an API key in a header or query parameter. Password and token fields show bullets and can't be copied.
 - **Settings** per request: TLS verification, redirect following, timeout and response body limit (256 MiB by default, separately for received and decoded bodies).
 - A live **cURL** view and one-key copy. cURL is only ever shown as text; nothing is executed from it.

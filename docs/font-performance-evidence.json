@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-27",
+  "scope": "Synthetic local font-picker fixtures; optimized diagnostic app, native Metal, GPUI wheel events",
+  "comparison": "First scrolling pass only; the later warm-pass protocol resets to the top",
+  "before": {
+    "region": "font-picker",
+    "phase_start_unix_ms": 1795800354024,
+    "phase_end_unix_ms": 1795800357116,
+    "input": "gpui-event",
+    "initial_offset": [
+      0.0,
+      0.0
+    ],
+    "final_offset": [
+      0.0,
+      -2617.25
+    ],
+    "sampled_offset_range_y": [
+      -2617.25,
+      0.0
+    ],
+    "viewport": [
+      407.0,
+      338.5,
+      586.0,
+      310.0
+    ],
+    "events": 361,
+    "elapsed_ms": 3091.958875,
+    "window_active": true,
+    "display_callbacks": 364,
+    "frame_interval_p50_ms": 8.330917,
+    "frame_interval_p95_ms": 11.359583000000157,
+    "input_lateness_p95_ms": 12.143143,
+    "app_renders": 286,
+    "region_renders": {
+      "request": 286,
+      "response": 286,
+      "sidebar": 286
+    },
+    "forced_refresh": false,
+    "forced_draw": false
+  },
+  "after": {
+    "region": "font-picker",
+    "phase_start_unix_ms": 1795800898584,
+    "phase_end_unix_ms": 1795800901668,
+    "input": "gpui-event",
+    "initial_offset": [
+      0.0,
+      0.0
+    ],
+    "final_offset": [
+      0.0,
+      -2617.25
+    ],
+    "sampled_offset_range_y": [
+      -2617.25,
+      0.0
+    ],
+    "viewport": [
+      407.0,
+      338.5,
+      586.0,
+      310.0
+    ],
+    "events": 361,
+    "elapsed_ms": 3084.054292,
+    "window_active": true,
+    "display_callbacks": 372,
+    "frame_interval_p50_ms": 8.332625000000007,
+    "frame_interval_p95_ms": 10.285125000000335,
+    "input_lateness_p95_ms": 2.9009579999999997,
+    "app_renders": 359,
+    "region_renders": {
+      "font-list": 359
+    },
+    "forced_refresh": false,
+    "forced_draw": false
+  },
+  "cached_query_invalidation_verified_without_window_refresh": true,
+  "note": "These legacy samples forced CPU scene construction during setup, not during measured interaction. Callback spacing and input scheduling do not prove GPU presentation FPS; a later presentation-only run requires an unlocked visible desktop.",
+  "setup_forced_draw": true,
+  "locked_desktop_cache_correctness": {
+    "input": "gpui-event",
+    "forced_draw": true,
+    "passes": [
+      {
+        "events": 361,
+        "region_renders": {
+          "font-list": 361
+        }
+      },
+      {
+        "events": 361,
+        "region_renders": {
+          "font-list": 361
+        }
+      }
+    ],
+    "model_invalidation": [
+      {
+        "app_renders": 1,
+        "region_renders": {
+          "font-list": 1,
+          "request": 1,
+          "response": 1,
+          "sidebar": 1
+        },
+        "forced_refresh": false,
+        "fallback_draw": true
+      }
+    ],
+    "source_sha256": "ecce8747315d0b137cb8e166225a52ba7ac53b1f85225665517801fea2c58708"
+  }
+}
