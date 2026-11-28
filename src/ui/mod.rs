@@ -2,6 +2,8 @@
 
 pub mod assets;
 pub mod components;
+#[cfg(target_os = "macos")]
+pub(crate) mod font_preview;
 pub mod icons;
 pub mod theme;
 

@@ -198,7 +198,41 @@ impl Element for TextElement {
                     None,
                 );
             }
-            let runs = line_runs(&range, marked.as_ref(), &run_for(range.len(), text_color));
+            let runs = if matches!(
+                field.syntax,
+                acw::domain::body::BodyMode::Json | acw::domain::body::BodyMode::Xml
+            ) && range.len() <= 16 * 1024
+            {
+                let mut start = range.start;
+                (if field.syntax == acw::domain::body::BodyMode::Xml {
+                    acw::format::highlight_xml_line(&text[range.clone()])
+                } else {
+                    acw::format::highlight_line(&text[range.clone()])
+                })
+                .into_iter()
+                .flat_map(|segment| {
+                    use acw::format::TokenKind;
+                    let color = match segment.kind {
+                        TokenKind::Key => theme::JSON_KEY,
+                        TokenKind::String => theme::JSON_STRING,
+                        TokenKind::Number => theme::JSON_NUMBER,
+                        TokenKind::Literal => theme::JSON_LITERAL,
+                        TokenKind::Punct => theme::JSON_PUNCT,
+                        TokenKind::Plain => theme::TEXT,
+                    };
+                    let end = start + segment.text.len();
+                    let runs = line_runs(
+                        &(start..end),
+                        marked.as_ref(),
+                        &run_for(end - start, rgb(color).into()),
+                    );
+                    start = end;
+                    runs
+                })
+                .collect::<Vec<_>>()
+            } else {
+                line_runs(&range, marked.as_ref(), &run_for(range.len(), text_color))
+            };
             window.text_system().shape_line(
                 SharedString::from(text[range].to_owned()),
                 font_size,

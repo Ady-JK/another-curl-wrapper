@@ -34,6 +34,7 @@ pub enum TextFieldEvent {
     Changed,
     /// The field lost focus; numeric preferences commit their pending text.
     Blurred,
+    CursorMoved,
     /// Enter was pressed in a single-line field.
     Submit,
     /// Up or Down was pressed in a single-line field, for lists that sit under it.
@@ -95,6 +96,8 @@ pub struct TextField {
     layout: Option<LineLayout>,
     is_selecting: bool,
     font_revision: u64,
+    revision: u64,
+    syntax: acw::domain::body::BodyMode,
     blur_subscription: Option<gpui::Subscription>,
 }
 
@@ -125,6 +128,8 @@ impl TextField {
             layout: None,
             is_selecting: false,
             font_revision: 0,
+            revision: 0,
+            syntax: Default::default(),
             blur_subscription: None,
         }
     }
@@ -136,17 +141,38 @@ impl TextField {
     /// Replaces the text without emitting `Changed` (the caller already knows).
     /// Shows bullets instead of text (or the text again). Used by the Show button.
     pub fn set_masked(&mut self, masked: bool, cx: &mut Context<Self>) {
+        if self.style.masked == masked {
+            return;
+        }
         self.style.masked = masked;
         cx.notify();
     }
 
     pub fn set_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.revision += 1;
         self.buffer.set_text(text);
         self.marked_range = None;
         self.reveal_cursor = true;
         cx.notify();
     }
 
+    pub fn cursor(&self) -> usize {
+        self.buffer.cursor()
+    }
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+    pub fn set_syntax(&mut self, mode: acw::domain::body::BodyMode, cx: &mut Context<Self>) {
+        if self.syntax != mode {
+            self.syntax = mode;
+            cx.notify();
+        }
+    }
+    pub fn replace_range(&mut self, range: Range<usize>, text: &str, cx: &mut Context<Self>) {
+        self.marked_range = None;
+        self.buffer.replace_range(range, text);
+        self.edited(true, cx);
+    }
     pub fn focus(&self, window: &mut Window) {
         window.focus(&self.focus_handle);
     }
@@ -156,6 +182,7 @@ impl TextField {
     }
 
     fn moved(&mut self, cx: &mut Context<Self>) {
+        cx.emit(TextFieldEvent::CursorMoved);
         self.reveal_cursor = true;
         cx.notify();
     }
@@ -163,6 +190,7 @@ impl TextField {
     fn edited(&mut self, changed: bool, cx: &mut Context<Self>) {
         self.reveal_cursor = true;
         if changed {
+            self.revision += 1;
             cx.emit(TextFieldEvent::Changed);
         }
         cx.notify();
