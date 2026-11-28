@@ -7,7 +7,7 @@ use acw::domain::{
     FlowStop, MAX_REDIRECTS, Redirect, RedirectFlow, RedirectInspection, RequestRun, RequestSpec,
     classify, inspect_redirect,
 };
-use acw::export::to_curl;
+use acw::export::try_to_curl;
 use gpui::{AppContext, ClipboardItem, Context};
 
 use super::AcwApp;
@@ -52,8 +52,18 @@ impl AcwApp {
         };
         let prefix = from.and_then(|n| self.history.flow(n)).cloned();
         let backend = self.backend.clone();
+        let upload_progress = spec
+            .upload
+            .as_ref()
+            .filter(|upload| upload.has_files())
+            .map(|_| acw::backend::UploadProgress::default());
+        let observer = upload_progress.clone();
         let task = cx.spawn(async move |this, cx| {
-            let run = backend.execute(spec).await;
+            let run = if let Some(progress) = observer {
+                backend.execute_with_upload_progress(spec, progress).await
+            } else {
+                backend.execute(spec).await
+            };
             this.update(cx, |this, cx| {
                 if this.draft(id).is_some() {
                     this.finish_run(id, run, prefix, from, cx)
@@ -62,6 +72,7 @@ impl AcwApp {
             .ok();
         });
         self.requests[index].in_flight = Some(InFlight {
+            upload_progress,
             started: Instant::now(),
             redirect_parent: from,
             _task: task,
@@ -206,9 +217,12 @@ impl AcwApp {
     }
 
     pub(super) fn copy_curl(&mut self, cx: &mut Context<Self>) {
-        match self.build_request_spec(self.active, cx) {
-            Ok(spec) => {
-                cx.write_to_clipboard(ClipboardItem::new_string(to_curl(&spec)));
+        match self
+            .build_request_spec(self.active, cx)
+            .and_then(|spec| try_to_curl(&spec))
+        {
+            Ok(command) => {
+                cx.write_to_clipboard(ClipboardItem::new_string(command));
                 self.show_toast("Copied cURL command", cx);
             }
             Err(message) => self.show_toast(message, cx),

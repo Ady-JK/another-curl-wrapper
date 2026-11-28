@@ -11,7 +11,8 @@ use crate::ui::components::text_field::{TextField, TextFieldEvent, TextFieldStyl
 #[derive(Debug, Clone, Copy)]
 pub(super) enum FieldRole {
     Url(u64),
-    Body,
+    Body(u64),
+    BodyForm(u64, u64, bool),
     Param(u64),
     Header,
     /// Settings and Auth fields: nothing to sync, but the change is saved.
@@ -73,7 +74,7 @@ impl AcwApp {
     }
 
     fn on_field_event(&mut self, role: FieldRole, event: TextFieldEvent, cx: &mut Context<Self>) {
-        if matches!((role, event), (FieldRole::Body, TextFieldEvent::Changed)) {
+        if matches!((role, event), (FieldRole::Body(_), TextFieldEvent::Changed)) {
             self.body_format.undo = None;
         }
         // Anything typed except in the search box is part of the saved workspace.
@@ -81,7 +82,7 @@ impl AcwApp {
             && matches!(
                 role,
                 FieldRole::Url(_)
-                    | FieldRole::Body
+                    | FieldRole::Body(_)
                     | FieldRole::Param(_)
                     | FieldRole::Header
                     | FieldRole::Setting
@@ -90,6 +91,11 @@ impl AcwApp {
             self.mark_dirty(cx);
         }
         match (role, event) {
+            (FieldRole::Body(id), TextFieldEvent::Changed) => self.body_changed(id, cx),
+            (FieldRole::Body(_), TextFieldEvent::CursorMoved) => cx.notify(),
+            (FieldRole::BodyForm(id, row, multipart), TextFieldEvent::Changed) => {
+                self.body_form_changed(id, row, multipart, cx)
+            }
             (FieldRole::ScopeAuth, TextFieldEvent::Changed) => cx.notify(),
             (FieldRole::ScopeAuth, TextFieldEvent::Submit) => {
                 self.with_window(cx, |this, w, cx| this.save_scope_settings(w, cx))
@@ -128,7 +134,7 @@ impl AcwApp {
             (FieldRole::Url(id), TextFieldEvent::Submit) => self.send_request(id, cx),
             (FieldRole::Param(id), TextFieldEvent::Changed) => self.sync_url_from_params(id, cx),
             (
-                FieldRole::Body | FieldRole::Header | FieldRole::Setting | FieldRole::Search,
+                FieldRole::Header | FieldRole::Setting | FieldRole::Search,
                 TextFieldEvent::Changed,
             ) => cx.notify(),
             (FieldRole::Find, TextFieldEvent::Changed) => self.find_restart(cx),

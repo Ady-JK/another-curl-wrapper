@@ -1,5 +1,5 @@
 //! Keep the exact, memory-only cURL preview stable while its viewport scrolls.
-use acw::{domain::RequestSpec, export::to_curl};
+use acw::{domain::RequestSpec, export::try_to_curl};
 use gpui::SharedString;
 use std::{cell::RefCell, sync::Arc};
 #[derive(Default)]
@@ -8,6 +8,7 @@ struct Cached {
     source: Result<RequestSpec, String>,
     rows: Arc<Vec<SharedString>>,
     widest: usize,
+    valid: bool,
 }
 impl CurlPreview {
     pub fn rows(
@@ -16,10 +17,9 @@ impl CurlPreview {
     ) -> (Arc<Vec<SharedString>>, usize, bool) {
         let mut cache = self.0.borrow_mut();
         if !cache.as_ref().is_some_and(|c| c.source == source) {
-            let text = match &source {
-                Ok(spec) => to_curl(spec),
-                Err(e) => e.clone(),
-            };
+            let rendered = source.as_ref().map_err(Clone::clone).and_then(try_to_curl);
+            let valid = rendered.is_ok();
+            let text = rendered.unwrap_or_else(|error| error);
             let rows = text
                 .lines()
                 .map(|line| SharedString::from(line.to_owned()))
@@ -33,10 +33,11 @@ impl CurlPreview {
                 source,
                 rows: Arc::new(rows),
                 widest,
+                valid,
             });
         }
         let c = cache.as_ref().unwrap();
-        (c.rows.clone(), c.widest, c.source.is_ok())
+        (c.rows.clone(), c.widest, c.valid)
     }
 }
 
@@ -55,7 +56,7 @@ mod tests {
                 .map(|s| s.as_ref())
                 .collect::<Vec<&str>>()
                 .join("\n"),
-            to_curl(&spec)
+            acw::export::to_curl(&spec)
         );
         assert!(Arc::ptr_eq(&first, &cache.rows(Ok(spec.clone())).0));
         spec.body = Some(b"changed".to_vec());

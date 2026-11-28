@@ -120,6 +120,7 @@ impl RowState {
 /// A request that has been sent and has not answered yet. Dropping it cancels
 /// the request.
 pub struct InFlight {
+    pub upload_progress: Option<acw::backend::UploadProgress>,
     pub started: Instant,
     pub redirect_parent: Option<u64>,
     pub _task: Task<()>,
@@ -176,6 +177,7 @@ pub struct RequestDraft {
     pub params: Vec<RowState>,
     pub headers: Vec<RowState>,
     pub body: Entity<TextField>,
+    pub body_editor: super::body_editor::BodyEditor,
     pub auth: AuthDraft,
     /// Timeout in seconds, as typed on the Settings tab.
     pub timeout: Entity<TextField>,
@@ -249,11 +251,11 @@ impl RequestDraft {
         auth: Auth,
     ) -> Result<RequestSpec, String> {
         let body = self.body.read(cx).text();
-        RequestTemplate {
+        let mut spec = RequestTemplate {
             method: self.method,
             url: self.url.read(cx).text(),
             headers: enabled_headers(&self.key_values(RowKind::Header, cx)),
-            body: (self.method.allows_body() && !body.is_empty()).then_some(body),
+            body: None,
             auth,
             verify_tls: self.verify_tls,
             timeout: parse_timeout(self.timeout.read(cx).text())?,
@@ -261,6 +263,29 @@ impl RequestDraft {
                 self.response_limit.read(cx).text(),
             )?,
         }
-        .resolve(environment)
+        .resolve(environment)?;
+        if self.method.allows_body() {
+            use acw::domain::body::{BodyMode, PartKind};
+            if (self.body_editor.settings.mode == BodyMode::Binary && self.body_editor.file_pending)
+                || (self.body_editor.settings.mode == BodyMode::Multipart
+                    && self
+                        .body_editor
+                        .multipart
+                        .iter()
+                        .any(|r| r.row.enabled && r.kind == PartKind::File && r.pending))
+            {
+                return Err("Wait for the selected file to finish checking before sending.".into());
+            }
+            let settings = self.body_editor.snapshot(cx, false);
+            let built = settings.build_with_boundary(
+                if settings.mode.is_text() { body } else { "" },
+                &acw::domain::Resolver::new(environment)?,
+                &self.body_editor.boundary,
+            )?;
+            built.apply_headers(&mut spec.headers)?;
+            spec.body = built.inline;
+            spec.upload = built.upload;
+        }
+        Ok(spec)
     }
 }

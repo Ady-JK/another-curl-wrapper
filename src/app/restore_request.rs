@@ -72,6 +72,24 @@ impl AcwApp {
                 }
             }
         }
+        let mut body = request.body_settings.clone().unwrap_or_default();
+        if request.body_settings.is_none() {
+            let content_type = request
+                .headers
+                .iter()
+                .find(|h| h.enabled && h.key.eq_ignore_ascii_case("content-type"))
+                .map(|h| h.value.to_ascii_lowercase())
+                .unwrap_or_default();
+            use acw::domain::body::BodyMode;
+            if content_type.contains("json") {
+                body.mode = BodyMode::Json;
+                body.text_mode = BodyMode::Json;
+            } else if content_type.contains("xml") {
+                body.mode = BodyMode::Xml;
+                body.text_mode = BodyMode::Xml;
+            }
+        }
+        self.restore_body_editor(id, body, cx);
         id
     }
 }

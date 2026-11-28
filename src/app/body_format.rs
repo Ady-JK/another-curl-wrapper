@@ -64,6 +64,7 @@ impl AcwApp {
                                 .body
                                 .clone()
                                 .update(cx, |f, cx| f.set_text(&formatted, cx));
+                            this.body_changed(id, cx);
                             this.mark_dirty(cx);
                         }
                         this.show_toast("JSON formatted · request not sent", cx);
@@ -103,6 +104,7 @@ impl AcwApp {
             .body
             .clone()
             .update(cx, |f, cx| f.set_text(&before, cx));
+        self.body_changed(id, cx);
         self.mark_dirty(cx);
         self.show_toast("Formatting undone", cx);
     }
