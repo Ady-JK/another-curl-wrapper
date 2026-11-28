@@ -41,6 +41,9 @@ impl Collection {
         let folder_ids: HashSet<_> = self.folders.iter().map(|f| f.id.as_str()).collect();
         let mut ids = folder_ids.clone();
         for r in &self.requests {
+            if let Some(body) = &r.body_settings {
+                body.validate()?;
+            }
             if !valid_id(&r.stable_id) || !ids.insert(&r.stable_id) {
                 return Err("Request identifiers must be valid and unique.".into());
             }

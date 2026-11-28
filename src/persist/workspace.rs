@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use super::redact::{is_secret_name, redact_body, redact_header_value, redact_url};
 
-pub const FORMAT_VERSION: u32 = 7;
+pub const FORMAT_VERSION: u32 = 8;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SavedWorkspace {
@@ -47,6 +47,8 @@ pub struct SavedRequest {
     pub url: String,
     pub headers: Vec<SavedRow>,
     pub body: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_settings: Option<crate::domain::body::BodySettings>,
     #[serde(default = "enabled")]
     pub verify_tls: bool,
     #[serde(default)]
@@ -130,7 +132,20 @@ impl SavedRequest {
                     value: redact_header_value(&row.key, &row.value),
                 })
                 .collect(),
-            body: redact_body(&self.body),
+            body: super::body::redact_typed_body(
+                &self.body,
+                self.body_settings.as_ref().map(|b| {
+                    if b.mode.is_text() {
+                        b.mode
+                    } else {
+                        b.text_mode
+                    }
+                }),
+            ),
+            body_settings: self
+                .body_settings
+                .as_ref()
+                .map(super::body::redact_settings),
             verify_tls: self.verify_tls,
             follow_redirects: self.follow_redirects,
             timeout: self.timeout.clone(),

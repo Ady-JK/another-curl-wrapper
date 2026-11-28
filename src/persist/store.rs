@@ -63,6 +63,13 @@ impl Store {
             ));
         }
 
+        for request in &saved.requests {
+            if let Some(body) = &request.body_settings
+                && let Err(error) = body.validate()
+            {
+                return self.set_aside(error);
+            }
+        }
         match saved.sanitized() {
             Some(saved) => Loaded::Workspace(saved),
             None => Loaded::Missing,
@@ -172,6 +179,7 @@ mod tests {
             folders: Vec::new(),
             version: FORMAT_VERSION,
             requests: vec![SavedRequest {
+                body_settings: None,
                 auth_inherit: false,
                 stable_id: String::new(),
                 name: String::new(),

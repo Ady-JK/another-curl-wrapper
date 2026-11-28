@@ -2,6 +2,7 @@ use super::*;
 
 fn request(url: &str) -> SavedRequest {
     SavedRequest {
+        body_settings: None,
         auth_inherit: false,
         stable_id: String::new(),
         name: String::new(),

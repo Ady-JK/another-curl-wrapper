@@ -1,5 +1,6 @@
 //! Saving the workspace between sessions, without ever writing a secret.
 
+mod body;
 mod migrate;
 mod redact;
 pub use migrate::{read_legacy_workspace, remove_legacy_examples};
@@ -14,3 +15,6 @@ mod scoped_auth_tests;
 
 mod scoped_auth;
 pub use scoped_auth::SavedScopedAuth;
+
+#[cfg(test)]
+mod body_tests;

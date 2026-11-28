@@ -127,6 +127,11 @@ pub fn redact_header_value(name: &str, value: &str) -> String {
 /// as typed. A JSON body is only rewritten when something was actually blanked, so
 /// untouched bodies keep their formatting.
 pub fn redact_body(body: &str) -> String {
+    if body.trim_start().starts_with('<')
+        && let Some(redacted) = super::body::redact_xml(body)
+    {
+        return redacted;
+    }
     if let Ok(mut json) = serde_json::from_str::<Value>(body) {
         return if blank_secrets(&mut json) {
             serde_json::to_string_pretty(&json).unwrap_or_default()
