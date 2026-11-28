@@ -172,6 +172,7 @@ impl AcwApp {
             let snapshot = self.snapshot(cx);
             self.projects.active = None;
             for d in &mut self.requests {
+                d.body_editor.cancel_pending();
                 if let Some(parent) = d.in_flight.take().and_then(|f| f.redirect_parent) {
                     self.history
                         .mark_redirect_stop(parent, acw::domain::FlowStop::Canceled);
@@ -296,6 +297,7 @@ impl AcwApp {
         let open_settings = self.pending_project_settings.as_ref() == Some(&id);
         self.pending_project_settings = None;
         self.projects.active = Some(id.clone());
+        self.body_changed(self.active, cx);
         if open_settings {
             self.with_window(cx, move |this, w, cx| {
                 if this.projects.active.as_ref() == Some(&id) {

@@ -7,6 +7,9 @@ use crate::ui::theme::rgb;
 mod actions;
 mod app_settings;
 mod appearance;
+mod body_assist;
+mod body_editor;
+mod body_files;
 mod body_format;
 mod body_navigation;
 mod body_rows;
@@ -25,6 +28,8 @@ mod debug_comfort;
 mod debug_environments;
 #[cfg(debug_assertions)]
 mod debug_flow_ui;
+#[cfg(debug_assertions)]
+mod debug_font_query;
 #[cfg(debug_assertions)]
 mod debug_large_json;
 #[cfg(debug_assertions)]
@@ -52,6 +57,8 @@ mod debug_scroll_fixture;
 #[cfg(debug_assertions)]
 mod debug_scroll_trace;
 #[cfg(debug_assertions)]
+mod debug_text_perf;
+#[cfg(debug_assertions)]
 mod debug_ui;
 #[cfg(debug_assertions)]
 mod debug_usability;
@@ -63,6 +70,8 @@ mod environments;
 mod fields;
 mod find;
 mod flow_view;
+#[cfg(target_os = "macos")]
+mod font_previews;
 #[cfg(feature = "dev-lab")]
 mod lab;
 mod layout;
@@ -480,3 +489,6 @@ impl Render for AcwApp {
         }
     }
 }
+
+#[cfg(debug_assertions)]
+mod debug_bodies;

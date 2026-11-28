@@ -52,7 +52,7 @@ impl AcwApp {
             cx,
         );
         let body_field = Self::new_field(
-            FieldRole::Body,
+            FieldRole::Body(id),
             true,
             "Request body",
             TextFieldStyle::mono(),
@@ -97,6 +97,7 @@ impl AcwApp {
             params,
             headers,
             body: body_field,
+            body_editor: Default::default(),
             auth,
             timeout: timeout_field,
             response_limit,
@@ -138,6 +139,12 @@ impl AcwApp {
         }
         self.closed_tabs.retain(|closed| *closed != id);
         self.active = id;
+        if self
+            .draft(id)
+            .is_some_and(|d| d.body_editor.check.is_none())
+        {
+            self.body_changed(id, cx);
+        }
         self.projects.overview = false;
         self.view = MainView::Requests;
         self.method_menu_open = false;

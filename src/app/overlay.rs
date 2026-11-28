@@ -9,6 +9,8 @@ pub(super) enum Overlay {
     Palette,
     FontPicker,
     TabMenu,
+    BodyMode(u64),
+    BodyPartKind(u64, u64),
     Actions,
     EnvironmentPicker,
     CurlImport,
@@ -25,7 +27,7 @@ impl AcwApp {
     pub(super) fn open_environment_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_menu(Overlay::EnvironmentPicker, window, cx);
     }
-    fn open_menu(&mut self, kind: Overlay, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn open_menu(&mut self, kind: Overlay, window: &mut Window, cx: &mut Context<Self>) {
         self.close_overlay(window, cx);
         let p = window.mouse_position();
         self.menu_anchor = (p.x.to_f64() as f32, p.y.to_f64() as f32);

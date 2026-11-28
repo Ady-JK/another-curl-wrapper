@@ -22,6 +22,7 @@ impl AcwApp {
         let method = source.method;
         let url = source.url.read(cx).text().to_owned();
         let body = source.body.read(cx).text().to_owned();
+        let body_settings = source.body_editor.snapshot(cx, true);
         let headers = source.key_values(RowKind::Header, cx);
         let params = source.key_values(RowKind::Param, cx);
         let name = if suffix {
@@ -50,6 +51,7 @@ impl AcwApp {
         .map(|f| f.read(cx).text().to_owned())
         .collect();
         let id = self.add_request(method, &url, &[], &body, cx);
+        self.restore_body_editor(id, body_settings, cx);
         let headers = headers
             .iter()
             .map(|r| self.new_row(id, RowKind::Header, r, cx))

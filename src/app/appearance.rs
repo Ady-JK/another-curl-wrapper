@@ -12,6 +12,10 @@ pub(super) enum FontTarget {
     Editor,
 }
 pub(super) struct AppearanceEditor {
+    #[cfg(target_os = "macos")]
+    pub previews: super::font_previews::FontPreviews,
+    #[cfg(debug_assertions)]
+    pub rendered_font_count: std::cell::Cell<usize>,
     pub fonts: Vec<String>,
     pub search: Entity<TextField>,
     pub target: FontTarget,
@@ -26,6 +30,10 @@ impl AppearanceEditor {
         fonts.sort();
         fonts.dedup();
         Self {
+            #[cfg(target_os = "macos")]
+            previews: Default::default(),
+            #[cfg(debug_assertions)]
+            rendered_font_count: std::cell::Cell::new(usize::MAX),
             fonts,
             search: AcwApp::new_field(
                 FieldRole::FontSearch,

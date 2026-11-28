@@ -82,6 +82,7 @@ impl AcwApp {
             .iter()
             .filter(|d| Some(d.id) != self.projects.scratch)
             .map(|draft| SavedRequest {
+                body_settings: Some(draft.body_editor.snapshot(cx, true)),
                 auth_inherit: draft.auth.inherit,
                 stable_id: draft.stable_id.clone(),
                 name: draft.name.clone(),

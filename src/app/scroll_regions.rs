@@ -14,6 +14,7 @@ pub(super) enum Kind {
     Request,
     Response,
     FlowDetails,
+    FontList,
 }
 
 pub(super) struct ScrollRegions {
@@ -21,6 +22,7 @@ pub(super) struct ScrollRegions {
     request: Entity<Region>,
     response: Entity<Region>,
     details: Entity<Region>,
+    fonts: Entity<Region>,
 }
 
 struct Region {
@@ -44,7 +46,12 @@ impl ScrollRegions {
             request: create(Kind::Request),
             response: create(Kind::Response),
             details: create(Kind::FlowDetails),
+            fonts: create(Kind::FontList),
         }
+    }
+    #[cfg(target_os = "macos")]
+    pub(super) fn notify_fonts(&self, cx: &mut gpui::App) {
+        self.fonts.update(cx, |_, cx| cx.notify());
     }
     fn view(&self, kind: Kind) -> AnyView {
         match kind {
@@ -52,6 +59,7 @@ impl ScrollRegions {
             Kind::Request => self.request.clone().into(),
             Kind::Response => self.response.clone().into(),
             Kind::FlowDetails => self.details.clone().into(),
+            Kind::FontList => self.fonts.clone().into(),
         }
     }
 }
@@ -64,6 +72,7 @@ impl Render for Region {
             Kind::Request => "request",
             Kind::Response => "response",
             Kind::FlowDetails => "flow-details",
+            Kind::FontList => "font-list",
         });
         let kind = self.kind;
         let content = self
@@ -95,6 +104,9 @@ impl AcwApp {
                 self.sidebar_extent(window.viewport_size().width.to_f64() as f32)
             ));
         }
+        if matches!(kind, Kind::FontList) {
+            layout = div().w_full().h(px(310.)).flex_none().min_w_0();
+        }
         self.scroll_regions
             .as_ref()
             .expect("initialized scroll views")
@@ -111,6 +123,7 @@ impl AcwApp {
             Kind::Sidebar => self.render_sidebar(window, cx).into_any_element(),
             Kind::Request => self.render_request_pane(window, cx).into_any_element(),
             Kind::Response => self.render_response_pane(window, cx).into_any_element(),
+            Kind::FontList => self.render_font_list(cx).into_any_element(),
             Kind::FlowDetails => {
                 match self
                     .flow_view

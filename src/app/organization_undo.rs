@@ -103,6 +103,12 @@ impl AcwApp {
             self.active = self.requests[0].id;
         }
 
+        if self
+            .draft(self.active)
+            .is_some_and(|d| d.body_editor.check.is_none())
+        {
+            self.body_changed(self.active, cx);
+        }
         self.organization_changed("Undone", cx);
     }
     pub(super) fn remove_target(
@@ -126,6 +132,7 @@ impl AcwApp {
             let remove = target == Target::Request(draft.id)
                 || draft.folder.as_ref().is_some_and(|id| folders.contains(id));
             if remove {
+                draft.body_editor.cancel_pending();
                 if let Some(parent) = draft.in_flight.take().and_then(|f| f.redirect_parent) {
                     self.history
                         .mark_redirect_stop(parent, acw::domain::FlowStop::Canceled);
