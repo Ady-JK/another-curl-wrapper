@@ -3,12 +3,10 @@
 
 mod app;
 mod ui;
+mod windowing;
 
 use acw::backend::{HyperBackend, ProxyConfig};
-use gpui::{
-    App, AppContext, Application, Bounds, Focusable, TitlebarOptions, WindowBounds, WindowOptions,
-    px, size,
-};
+use gpui::{App, AppContext, Application, Focusable};
 
 use crate::app::AcwApp;
 
@@ -59,41 +57,25 @@ fn main() {
             })
             .detach();
 
-            let bounds = Bounds::centered(None, size(px(1280.0), px(820.0)), cx);
-            cx.open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(bounds)),
-                    window_min_size: Some(size(px(900.0), px(600.0))),
-                    titlebar: Some(TitlebarOptions {
-                        title: Some("ACW".into()),
-                        appears_transparent: true,
-                        traffic_light_position: if cfg!(target_os = "macos") {
-                            Some(gpui::point(px(14.), px(14.)))
-                        } else {
-                            None
-                        },
-                    }),
-                    ..Default::default()
-                },
-                move |window, cx| {
-                    let view = cx.new(|cx| AcwApp::new(backend, window.window_handle(), cx));
-                    view.update(cx, |_, cx| {
-                        cx.observe_window_appearance(window, |_, _, cx| cx.refresh_windows())
-                            .detach()
-                    });
-                    let weak = view.downgrade();
-                    cx.on_action(move |_: &app::Quit, cx| {
-                        weak.update(cx, |this, cx| this.request_quit(cx)).ok();
-                    });
-                    let weak = view.downgrade();
-                    window.on_window_should_close(cx, move |_, cx| {
-                        weak.update(cx, |this, cx| this.request_quit(cx)).ok();
-                        false
-                    });
-                    window.focus(&view.focus_handle(cx));
-                    view
-                },
-            )
+            cx.open_window(windowing::options(cx), move |window, cx| {
+                windowing::initialize(window);
+                let view = cx.new(|cx| AcwApp::new(backend, window.window_handle(), cx));
+                view.update(cx, |_, cx| {
+                    cx.observe_window_appearance(window, |_, _, cx| cx.refresh_windows())
+                        .detach()
+                });
+                let weak = view.downgrade();
+                cx.on_action(move |_: &app::Quit, cx| {
+                    weak.update(cx, |this, cx| this.request_quit(cx)).ok();
+                });
+                let weak = view.downgrade();
+                window.on_window_should_close(cx, move |_, cx| {
+                    weak.update(cx, |this, cx| this.request_quit(cx)).ok();
+                    false
+                });
+                window.focus(&view.focus_handle(cx));
+                view
+            })
             .expect("open the ACW window");
             cx.activate(true);
         });

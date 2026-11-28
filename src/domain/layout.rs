@@ -101,6 +101,7 @@ mod resize_tests;
 
 pub mod horizontal;
 mod scroll;
+pub mod window;
 pub use scroll::{SCROLL_WINDOW_ROWS, VirtualRows, field_accepts_wheel};
 
 mod motion;
