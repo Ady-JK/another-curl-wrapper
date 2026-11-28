@@ -9,7 +9,7 @@ members = ["test-lab/acw-test-server"]
 
 [features]
 default = ["desktop"]
-desktop = ["dep:gpui", "dep:core-text", "dep:core-foundation", "dep:core-graphics", "dep:image"]
+desktop = ["dep:gpui", "dep:core-text", "dep:core-foundation", "dep:core-graphics", "dep:image", "dep:raw-window-handle", "dep:objc"]
 dev-lab = []
 
 [dependencies]
@@ -34,6 +34,7 @@ x509-parser = "0.17"
 base64 = "0.22"
 url = { version = "2" }
 roxmltree = "0.20"
+raw-window-handle = { version = "0.6", optional = true }
 
 [dev-dependencies]
 acw-test-server = { path = "test-lab/acw-test-server" }
@@ -48,6 +49,7 @@ path = "src/main.rs"
 required-features = ["desktop"]
 
 [target.'cfg(target_os = "macos")'.dependencies]
+objc = { version = "0.2.7", optional = true }
 core-text = { version = "21", optional = true }
 core-foundation = { version = "0.10", optional = true }
 core-graphics = { version = "0.24", optional = true }

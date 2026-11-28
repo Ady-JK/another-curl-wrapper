@@ -64,6 +64,7 @@ test-native:
 	python3 scripts/test-native-projects.py
 	python3 scripts/test-native-comfort.py
 	python3 scripts/test-native-chrome.py
+	python3 scripts/test-native-window.py
 	python3 scripts/test-native-removal.py
 	python3 scripts/test-native-redirects.py
 	python3 scripts/test-native-flow-ui.py

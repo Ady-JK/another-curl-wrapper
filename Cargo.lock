@@ -22,6 +22,8 @@ dependencies = [
  "hyper-util",
  "image",
  "libc",
+ "objc",
+ "raw-window-handle",
  "roxmltree",
  "rustls",
  "rustls-platform-verifier",
