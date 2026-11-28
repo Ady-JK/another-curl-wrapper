@@ -87,6 +87,8 @@ pub fn icon_button(id: impl Into<ElementId>, glyph: Icon) -> Stateful<Div> {
                         Icon::Gear => "App settings",
                         Icon::Plus => "Create new",
                         Icon::Close => "Close",
+                        Icon::WindowMinimize => "Minimize window",
+                        Icon::WindowExpand => "Maximize or restore window",
                         Icon::ChevronDown => "Expand or collapse",
                         Icon::ChevronRight => "Expand",
                         Icon::Search => "Search",

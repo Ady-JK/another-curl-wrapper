@@ -41,6 +41,12 @@ pub const BAD: u32 = 0xf0716a;
 pub const BAD_SOFT: u32 = 0x3a2023;
 pub const INFO: u32 = 0x6fa8f7;
 
+// App-owned window controls keep their recognizable colors in either theme.
+pub const WINDOW_CLOSE: u32 = 0xff5f57;
+pub const WINDOW_MINIMIZE: u32 = 0xfebc2e;
+pub const WINDOW_MAXIMIZE: u32 = 0x28c840;
+pub const WINDOW_GLYPH: u32 = 0x302b25;
+
 // Timeline phases.
 pub const PHASE_DNS: u32 = 0x5aa9f7;
 /// Tints (RRGGBBAA) for lines of the response body that match a search.

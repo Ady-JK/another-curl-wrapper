@@ -45,10 +45,12 @@ pub enum Icon {
     Network,
     Gear,
     Lock,
+    WindowMinimize,
+    WindowExpand,
 }
 
 impl Icon {
-    pub const ALL: [Icon; 29] = [
+    pub const ALL: [Icon; 31] = [
         Icon::Back,
         Icon::Restore,
         Icon::Edit,
@@ -78,6 +80,8 @@ impl Icon {
         Icon::Network,
         Icon::Gear,
         Icon::Lock,
+        Icon::WindowMinimize,
+        Icon::WindowExpand,
     ];
 
     /// Asset path the SVG is registered under.
@@ -113,11 +117,17 @@ impl Icon {
             Self::Network => "icons/network.svg",
             Self::Gear => "icons/gear.svg",
             Self::Lock => "icons/lock.svg",
+            Self::WindowMinimize => "icons/window-minimize.svg",
+            Self::WindowExpand => "icons/window-expand.svg",
         }
     }
 
     pub fn svg(self) -> &'static str {
         match self {
+            Self::WindowMinimize => svg_doc!(r#"<path d="M5 12h14"/>"#),
+            Self::WindowExpand => {
+                svg_doc!(r#"<path d="M5 10V5h5M14 19h5v-5M5 5l6 6M19 19l-6-6"/>"#)
+            }
             Self::Back => svg_doc!(r#"<path d="m12 5-7 7 7 7M5 12h15"/>"#),
             Self::Restore => svg_doc!(r#"<path d="M3 4v6h6M3 10a9 9 0 1 1 1 8M12 7v5l3 2"/>"#),
             Self::Edit => svg_doc!(r#"<path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4"/>"#),
