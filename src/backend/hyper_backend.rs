@@ -4,14 +4,15 @@
 
 use std::future::Future;
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
-use bytes::Bytes;
-use http_body_util::Full;
+use super::{
+    request_body::RequestBody,
+    upload::{CancelUpload, UploadProgress},
+};
 use hyper::body::Incoming;
 use hyper::client::conn::{http1, http2};
-use hyper::header::HOST;
-use hyper::{Method as HyperMethod, Request, Response};
+use hyper::{Request, Response};
 use hyper_util::rt::{TokioExecutor, TokioIo};
 use tokio::runtime::Handle;
 
@@ -19,6 +20,7 @@ use super::HttpBackend;
 use super::connect::establish;
 use super::pool::{Pool, PoolKey, Pooled, Sender};
 use super::proxy::{ProxyConfig, ProxyEndpoint};
+use super::request_builder::build_request;
 use super::response::{decode_response, read_response};
 use super::tls::TlsConnector;
 use crate::domain::{
@@ -76,12 +78,28 @@ impl HyperBackend {
 
 impl HttpBackend for HyperBackend {
     fn execute(&self, spec: RequestSpec) -> impl Future<Output = RequestRun> + Send {
+        self.execute_observed(spec, None)
+    }
+}
+impl HyperBackend {
+    pub fn execute_with_upload_progress(
+        &self,
+        spec: RequestSpec,
+        progress: UploadProgress,
+    ) -> impl Future<Output = RequestRun> + Send {
+        self.execute_observed(spec, Some(progress))
+    }
+    fn execute_observed(
+        &self,
+        spec: RequestSpec,
+        upload: Option<UploadProgress>,
+    ) -> impl Future<Output = RequestRun> + Send {
         let shared = self.shared.clone();
         let runtime = self.runtime.clone();
 
         async move {
             let request = spec.clone();
-            match super::abort::AbortOnDrop(runtime.spawn(send(shared, spec))).await {
+            match super::abort::AbortOnDrop(runtime.spawn(send(shared, spec, upload))).await {
                 Ok(run) => run,
                 Err(join_error) => RequestRun {
                     request,
@@ -98,17 +116,40 @@ impl HttpBackend for HyperBackend {
 /// still reports the phases that did finish.
 #[derive(Default)]
 struct Progress {
+    local_preparation: Duration,
     timings: Timings,
     connection: ConnectionInfo,
 }
 
-async fn send(shared: Arc<Shared>, spec: RequestSpec) -> RequestRun {
+// File metadata/open work is local preparation, outside network phase totals.
+// Drop also runs when the request times out while awaiting the filesystem.
+struct PreparationTimer<'a> {
+    elapsed: &'a mut Duration,
+    started: Instant,
+}
+impl Drop for PreparationTimer<'_> {
+    fn drop(&mut self) {
+        *self.elapsed += self.started.elapsed();
+    }
+}
+
+async fn send(
+    shared: Arc<Shared>,
+    spec: RequestSpec,
+    upload: Option<UploadProgress>,
+) -> RequestRun {
+    let upload = if spec.upload.is_some() {
+        Some(upload.unwrap_or_default())
+    } else {
+        None
+    };
+    let mut cancel = upload.clone().map(CancelUpload::new);
     let started = Instant::now();
     let mut progress = Progress::default();
 
     let mut outcome = match tokio::time::timeout(
         spec.timeout,
-        exchange(&shared, &spec, started, &mut progress),
+        exchange(&shared, &spec, started, &mut progress, upload.as_ref()),
     )
     .await
     {
@@ -117,7 +158,7 @@ async fn send(shared: Arc<Shared>, spec: RequestSpec) -> RequestRun {
         Err(_elapsed) => RunOutcome::Failed(RunError::Timeout),
     };
 
-    progress.timings.total = started.elapsed();
+    progress.timings.total = started.elapsed().saturating_sub(progress.local_preparation);
     // Keep CPU decoding time out of the measured network waterfall.
     if let RunOutcome::Completed(response) = &mut outcome {
         if spec.method != Method::Head && !matches!(response.status, 204 | 304) {
@@ -125,6 +166,11 @@ async fn send(shared: Arc<Shared>, spec: RequestSpec) -> RequestRun {
                 outcome = RunOutcome::Failed(error);
             }
         }
+    }
+    if matches!(outcome, RunOutcome::Completed(_))
+        && let Some(guard) = cancel.as_mut()
+    {
+        guard.complete();
     }
     RequestRun {
         request: spec,
@@ -139,6 +185,7 @@ async fn exchange(
     spec: &RequestSpec,
     started: Instant,
     progress: &mut Progress,
+    upload: Option<&UploadProgress>,
 ) -> Result<ResponseSnapshot, RunError> {
     let proxy = shared
         .proxy
@@ -150,6 +197,14 @@ async fn exchange(
     let mut may_reuse = true;
 
     loop {
+        let body = {
+            let _timer = PreparationTimer {
+                elapsed: &mut progress.local_preparation,
+                started: Instant::now(),
+            };
+            RequestBody::prepare(spec, upload).await
+        }
+        .map_err(RunError::Failed)?;
         let reused_connection = if may_reuse {
             shared.pool.take(&key)
         } else {
@@ -169,16 +224,28 @@ async fn exchange(
             None => open(shared, spec, proxy.as_ref(), &key, progress).await?,
         };
 
+        let upload_completion = body.upload_completion();
         let via_plain_proxy = proxy.is_some() && spec.url.scheme() == "http";
         let request =
-            build_request(spec, &pooled.sender, via_plain_proxy).map_err(RunError::Failed)?;
+            build_request(spec, &pooled.sender, via_plain_proxy, body).map_err(RunError::Failed)?;
 
         match send_on(&mut pooled.sender, request).await {
             Ok(response) => {
-                progress.timings.time_to_headers = started.elapsed();
+                let early_upload_response = upload_completion
+                    .as_ref()
+                    .is_some_and(|complete| !complete.load(std::sync::atomic::Ordering::Acquire));
+                progress.timings.time_to_headers =
+                    started.elapsed().saturating_sub(progress.local_preparation);
                 let (snapshot, keep_alive) =
                     read_response(response, spec.response_body_limit).await?;
-                if keep_alive && matches!(pooled.sender, Sender::Http1(_)) {
+                // A peer may reject an upload before consuming its body. Do not
+                // queue another HTTP/1 request behind that unfinished write, or
+                // keep reading selected files after the response is complete.
+                if early_upload_response && let Some(upload) = upload {
+                    upload.cancel();
+                }
+                if keep_alive && !early_upload_response && matches!(pooled.sender, Sender::Http1(_))
+                {
                     shared.pool.put(key, pooled);
                 }
                 return Ok(snapshot);
@@ -253,7 +320,7 @@ enum SendError {
 
 async fn send_on(
     sender: &mut Sender,
-    request: Request<Full<Bytes>>,
+    request: Request<RequestBody>,
 ) -> Result<Response<Incoming>, SendError> {
     let ready = match sender {
         Sender::Http1(sender) => sender.ready().await,
@@ -276,56 +343,6 @@ async fn send_on(
     })
 }
 
-fn build_request(
-    spec: &RequestSpec,
-    sender: &Sender,
-    absolute_form: bool,
-) -> Result<Request<Full<Bytes>>, String> {
-    let http2 = matches!(sender, Sender::Http2(_));
-    // HTTP/2 and requests to a proxy carry the full URL; HTTP/1 normally sends the path.
-    let uri = if http2 || absolute_form {
-        spec.url.as_str().to_owned()
-    } else {
-        origin_form(&spec.url)
-    };
-
-    let mut builder = Request::builder()
-        .method(hyper_method(spec.method))
-        .uri(uri);
-    for header in &spec.headers {
-        builder = builder.header(header.name.as_str(), header.value.as_str());
-    }
-    let has_host = spec
-        .headers
-        .iter()
-        .any(|header| header.name.eq_ignore_ascii_case("host"));
-    if !http2 && !has_host {
-        builder = builder.header(HOST, authority(&spec.url));
-    }
-
-    let body = spec.body.clone().map(Bytes::from).unwrap_or_default();
-    builder
-        .body(Full::new(body))
-        .map_err(|error| error.to_string())
-}
-
-/// `/path?query`, as HTTP/1 requests send it.
-fn origin_form(url: &url::Url) -> String {
-    match url.query() {
-        Some(query) => format!("{}?{query}", url.path()),
-        None => url.path().to_owned(),
-    }
-}
-
-/// `host` or `host:port` (port only when it is not the scheme's default).
-fn authority(url: &url::Url) -> String {
-    let host = url.host_str().unwrap_or_default();
-    match url.port() {
-        Some(port) => format!("{host}:{port}"),
-        None => host.to_owned(),
-    }
-}
-
 /// The error and every underlying cause, so a bare "client error" also says why.
 fn error_chain(error: &dyn std::error::Error) -> String {
     let mut text = error.to_string();
@@ -336,42 +353,4 @@ fn error_chain(error: &dyn std::error::Error) -> String {
         source = cause.source();
     }
     text
-}
-
-fn hyper_method(method: Method) -> HyperMethod {
-    match method {
-        Method::Get => HyperMethod::GET,
-        Method::Post => HyperMethod::POST,
-        Method::Put => HyperMethod::PUT,
-        Method::Patch => HyperMethod::PATCH,
-        Method::Delete => HyperMethod::DELETE,
-        Method::Head => HyperMethod::HEAD,
-        Method::Options => HyperMethod::OPTIONS,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn url(text: &str) -> url::Url {
-        url::Url::parse(text).expect("valid URL")
-    }
-
-    #[test]
-    fn origin_form_keeps_path_and_query_only() {
-        assert_eq!(
-            origin_form(&url("http://h/a/b?x=1&y=2#frag")),
-            "/a/b?x=1&y=2"
-        );
-        assert_eq!(origin_form(&url("http://h")), "/");
-    }
-
-    #[test]
-    fn authority_omits_default_ports_only() {
-        assert_eq!(authority(&url("http://h/")), "h");
-        assert_eq!(authority(&url("https://h:443/")), "h");
-        assert_eq!(authority(&url("http://h:8080/")), "h:8080");
-        assert_eq!(authority(&url("http://[::1]:9000/")), "[::1]:9000");
-    }
 }
