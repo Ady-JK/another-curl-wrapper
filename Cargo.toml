@@ -60,3 +60,10 @@ gpui = { version = "0.2.2", optional = true, default-features = false, features 
 [target.'cfg(target_os = "windows")'.dependencies]
 gpui = { version = "0.2.2", optional = true, default-features = false, features = ["windows-manifest"] }
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Memory"] }
+
+# `gpui` pulls in `zed-async-tar`, which depends on `xattr 0.2.3`. That release
+# reads `libc::ENOATTR`, which libc 0.2.190 removed on Linux (it had long been a
+# deprecated alias of `ENODATA`), so the crate no longer compiles there. The
+# vendored copy keeps the original code and only fixes that Linux constant.
+[patch.crates-io]
+xattr = { path = "vendor/xattr" }
