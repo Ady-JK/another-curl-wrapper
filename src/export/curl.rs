@@ -3,6 +3,14 @@ use crate::domain::{Method, RequestSpec};
 /// Renders `spec` as a copy-pasteable `curl` command. This is text only: nothing
 /// is executed, and header values are included exactly as they will be sent.
 pub fn to_curl(spec: &RequestSpec) -> String {
+    try_to_curl(spec).unwrap_or_else(|error| format!("# cURL export unavailable: {error}"))
+}
+
+/// Fallible form used by previews/clipboard: never approximate binary data or
+/// ambiguous multipart names. Selecting/copying a request never opens files.
+pub fn try_to_curl(spec: &RequestSpec) -> Result<String, String> {
+    use crate::domain::body::{UploadPart, UploadSpec};
+    let multipart = matches!(spec.upload, Some(UploadSpec::Multipart { .. }));
     let mut parts = vec!["curl".to_owned()];
     if spec
         .headers
@@ -16,19 +24,30 @@ pub fn to_curl(spec: &RequestSpec) -> String {
         .body
         .as_deref()
         .filter(|body| !body.is_empty())
-        .map(String::from_utf8_lossy);
+        .map(std::str::from_utf8)
+        .transpose()
+        .map_err(|_| "Binary bytes cannot be exported inline. Select the body as a file.")?;
+    if body.is_some_and(|text| text.contains('\0')) {
+        return Err("NUL bytes cannot be represented in an inline command.".into());
+    }
 
     if !spec.verify_tls {
         parts.push("-k".to_owned());
     }
     if spec.method == Method::Head {
         parts.push("--head".to_owned());
-    } else if spec.method != Method::Get || body.is_some() {
+    } else if spec.method != Method::Get || body.is_some() || spec.upload.is_some() {
         parts.push(format!("-X {}", spec.method));
     }
     parts.push(quote(spec.url.as_str()));
 
     for header in &spec.headers {
+        if multipart
+            && (header.name.eq_ignore_ascii_case("content-type")
+                || header.name.eq_ignore_ascii_case("content-length"))
+        {
+            continue;
+        }
         parts.push(format!(
             "-H {}",
             quote(&format!("{}: {}", header.name, header.value))
@@ -38,7 +57,66 @@ pub fn to_curl(spec: &RequestSpec) -> String {
         parts.push(format!("--data-raw {}", quote(&body)));
     }
 
-    parts.join(" \\\n  ")
+    if let Some(upload) = &spec.upload {
+        upload.segments()?;
+        match upload {
+            UploadSpec::Binary(file) => parts.push(format!(
+                "--data-binary {}",
+                quote(&format!(
+                    "@{}",
+                    file.path()
+                        .to_str()
+                        .ok_or("The file path is not Unicode.")?
+                ))
+            )),
+            UploadSpec::Multipart { parts: fields, .. } if !fields.is_empty() => {
+                for field in fields {
+                    let name = match field {
+                        UploadPart::Text { name, .. } | UploadPart::File { name, .. } => name,
+                    };
+                    if name.contains(['=', '\0']) {
+                        return Err("This multipart field name cannot be represented accurately in cURL form syntax.".into());
+                    }
+                    match field {
+                        UploadPart::Text { value, .. } => {
+                            if value.contains('\0') {
+                                return Err(
+                                    "NUL bytes cannot be represented in a cURL form argument."
+                                        .into(),
+                                );
+                            }
+                            parts.push(format!(
+                                "--form-string {}",
+                                quote(&format!("{name}={value}"))
+                            ));
+                        }
+                        UploadPart::File { file, .. } => {
+                            let path = file
+                                .path()
+                                .to_str()
+                                .ok_or("The file path is not Unicode.")?
+                                .replace('\\', "\\\\")
+                                .replace('"', "\\\"");
+                            parts.push(format!("--form {}", quote(&format!("{name}=@\"{path}\""))));
+                        }
+                    }
+                }
+            }
+            UploadSpec::Multipart { boundary, .. } => {
+                parts.push(format!(
+                    "-H {}",
+                    quote(&format!(
+                        "Content-Type: multipart/form-data; boundary={boundary}"
+                    ))
+                ));
+                parts.push(format!(
+                    "--data-raw {}",
+                    quote(&format!("--{boundary}--\r\n"))
+                ));
+            }
+        }
+    }
+    Ok(parts.join(" \\\n  "))
 }
 
 /// Wraps `text` in single quotes, escaping embedded single quotes for POSIX shells.
@@ -128,5 +206,64 @@ mod tests {
         let mut request = spec(Method::Post, "http://h/");
         request.body = Some(Vec::new());
         assert!(!to_curl(&request).contains("--data-raw"));
+    }
+}
+
+#[cfg(test)]
+mod upload_tests {
+    use super::*;
+    use crate::domain::body::{SelectedFile, UploadPart, UploadSpec};
+    fn file() -> SelectedFile {
+        SelectedFile::from_metadata("/synthetic/quo\"te;file.bin".into(), 123, None)
+    }
+    #[test]
+    fn file_export_is_text_only_and_quotes_curl_file_syntax() {
+        let mut spec = RequestSpec::get("http://127.0.0.1/upload".parse().unwrap());
+        spec.method = Method::Post;
+        spec.upload = Some(UploadSpec::Binary(file()));
+        let curl = try_to_curl(&spec).unwrap();
+        assert!(curl.contains("--data-binary '@/synthetic/quo\"te;file.bin'"));
+        spec.upload = Some(UploadSpec::Multipart {
+            boundary: "acw-test".into(),
+            parts: vec![
+                UploadPart::Text {
+                    name: "note".into(),
+                    value: "@literal;type=text/plain".into(),
+                },
+                UploadPart::File {
+                    name: "file".into(),
+                    file: file(),
+                },
+            ],
+        });
+        spec.headers = vec![
+            crate::domain::Header {
+                name: "Content-Type".into(),
+                value: "multipart/form-data; boundary=acw-test".into(),
+            },
+            crate::domain::Header {
+                name: "Content-Length".into(),
+                value: "123".into(),
+            },
+        ];
+        let curl = try_to_curl(&spec).unwrap();
+        assert!(curl.contains("--form-string 'note=@literal;type=text/plain'"));
+        assert!(curl.contains("--form 'file=@\"/synthetic/quo\\\"te;file.bin\"'"));
+        assert!(!curl.contains("boundary=") && !curl.contains("Content-Length"));
+    }
+    #[test]
+    fn ambiguous_inline_binary_and_form_names_are_not_exported_lossily() {
+        let mut spec = RequestSpec::get("http://127.0.0.1/upload".parse().unwrap());
+        spec.body = Some(vec![0xff, 0]);
+        assert!(try_to_curl(&spec).is_err());
+        spec.body = None;
+        spec.upload = Some(UploadSpec::Multipart {
+            boundary: "acw-test".into(),
+            parts: vec![UploadPart::Text {
+                name: "a=b".into(),
+                value: "private".into(),
+            }],
+        });
+        assert!(try_to_curl(&spec).is_err());
     }
 }

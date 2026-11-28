@@ -39,3 +39,8 @@ pub use document_search::{BodyMatches, MAX_BODY_MATCHES};
 mod indexed_tests;
 
 mod source_search;
+
+pub mod authoring;
+
+mod authoring_xml;
+pub use authoring_xml::highlight_xml_line;
