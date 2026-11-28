@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="560" viewBox="0 0 1080 560">
+  <rect width="1080" height="560" fill="#101215"/>
+  <g font-family="Arial, sans-serif" fill="#e2e4e8">
+    <text x="40" y="44" font-size="22" font-weight="600">ACW · app-drawn window controls</text>
+    <text x="40" y="73" font-size="14" fill="#a2a8b1">Same header in Projects, Settings and the workspace · macOS, Linux and Windows</text>
+    <rect x="40" y="103" width="1000" height="360" rx="12" fill="#1b1d22" stroke="#40454e"/>
+    <path d="M52 103H1028Q1040 103 1040 115V155H40V115Q40 103 52 103" fill="#141619"/>
+    <g stroke="#000" stroke-opacity=".18">
+      <circle cx="65" cy="129" r="7" fill="#ff5f57"/>
+      <circle cx="89" cy="129" r="7" fill="#febc2e"/>
+      <circle cx="113" cy="129" r="7" fill="#28c840"/>
+    </g>
+    <text x="139" y="134" font-size="15" font-weight="600">ACW</text>
+    <path d="M188 118v22" stroke="#363b43"/>
+    <text x="207" y="134" font-size="14">My project ⌄</text>
+    <text x="820" y="134" font-size="13" fill="#a2a8b1">No environment ⌄</text>
+    <path d="M40 155h1000M266 155v308" stroke="#30343c"/>
+    <text x="62" y="190" font-size="12" fill="#a2a8b1">COLLECTIONS</text>
+    <text x="67" y="229" font-size="14">▾  API requests</text>
+    <text x="85" y="265" font-size="13" fill="#57d992">GET</text>
+    <text x="125" y="265" font-size="14">List accounts</text>
+    <text x="588" y="295" font-size="17" fill="#a2a8b1">Your workbench</text>
+    <g fill="#a2a8b1" font-size="13">
+      <text x="62" y="413">Red: Close with save</text>
+      <text x="62" y="435">Yellow: Minimize</text>
+      <text x="300" y="413">Green: Maximize / Restore</text>
+      <text x="300" y="435">Double-click empty header: Maximize / Restore</text>
+      <text x="695" y="413">Drag empty header to move</text>
+      <text x="695" y="435">Drag any edge or corner to resize</text>
+    </g>
+    <text x="40" y="503" font-size="15">Startup: maximize on the current display, keeping the header and desktop panels accessible.</text>
+    <text x="40" y="532" font-size="14" fill="#a2a8b1">24 px click targets · subtle hover symbols · restore to a movable, resizable window · no duplicate OS buttons</text>
+  </g>
+</svg>
