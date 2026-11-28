@@ -1,4 +1,4 @@
-.PHONY: help run build build-dev run-build verify-build server check check-core test test-core test-native test-native-scroll test-native-scroll-cadence test-large-json fmt fmt-check clean
+.PHONY: help run build build-dev run-build verify-build server check check-core test test-core test-native test-native-scroll test-native-scroll-cadence test-native-perf test-large-json test-large-json-presented test-large-upload fmt fmt-check clean
 
 BUILD_JOBS ?= 2
 
@@ -10,7 +10,7 @@ endif
 VERSION := $(shell awk -F '"' '/^version = / {print $$2; exit}' Cargo.toml)
 
 help:
-	@printf '%s\n' 'ACW development commands:' '  make run          Run development app with isolated local examples and Test lab' '  make build        Compile and package for the current OS into dist/' '  make run-build    Open the compiled native app' '  make verify-build Verify app metadata, signature and release flavor' '  make build-dev    Build development app and loopback fixture server' '  make server       Run the local fixture server' '  make check        Check release and development code paths' '  make test         Run local unit and integration tests' '  make test-core    Run headless library and loopback tests' '  make test-native  Exercise project controllers and restart on a local desktop' '  make test-native-scroll  Audit native wheel routing, focus and scene work with local fixtures' '  make test-native-scroll-cadence  Observe normal native scrolling without forced redraws' '  make test-large-json  Explicit serial 255 MiB loopback and viewer checks' '  make fmt          Format Rust code' '  make fmt-check    Check formatting'
+	@printf '%s\n' 'ACW development commands:' '  make run          Run development app with isolated local examples and Test lab' '  make build        Compile and package for the current OS into dist/' '  make run-build    Open the compiled native app' '  make verify-build Verify app metadata, signature and release flavor' '  make build-dev    Build development app and loopback fixture server' '  make server       Run the local fixture server' '  make check        Check release and development code paths' '  make test         Run local unit and integration tests' '  make test-core    Run headless library and loopback tests' '  make test-native  Exercise project controllers and restart on a local desktop' '  make test-native-scroll  Audit native wheel routing, focus and scene work with local fixtures' '  make test-native-scroll-cadence  Observe normal native scrolling without forced redraws' '  make test-native-perf  Audit optimized scenes and native cadence with Metal diagnostics' '  make test-large-json  Explicit serial 255 MiB loopback and viewer checks' '  make test-large-json-presented  Measure 255 MiB scrolling on an unlocked 120 Hz Mac' '  make test-large-upload  Verify a streamed 255 MiB loopback upload' '  make fmt          Format Rust code' '  make fmt-check    Check formatting'
 
 run:
 	cargo run --locked --features dev-lab
@@ -68,6 +68,7 @@ test-native:
 	python3 scripts/test-native-redirects.py
 	python3 scripts/test-native-flow-ui.py
 	python3 scripts/test-native-scoped-auth.py
+	python3 scripts/test-native-bodies.py
 
 # Explicit native UI audit; isolated offline visibility-only GPUI test copy.
 test-native-scroll:
@@ -85,6 +86,10 @@ test-large-json:
 	cargo build --locked --workspace
 	python3 scripts/test-native-large-json.py --size-mib 255 --shape all
 
+# Explicit large-upload correctness check, excluded from normal tests and product UI.
+test-large-upload:
+	cargo test --offline --locked --no-default-features --test request_uploads a_255_mib_upload -- --ignored --test-threads=1 --nocapture
+
 test-core:
 	cargo test --locked --workspace --no-default-features
 
@@ -99,3 +104,16 @@ fmt-check:
 
 clean:
 	cargo clean
+
+# Optimized diagnostic builds keep fixture controllers; measurements label this explicitly.
+# These targets run serially; do not overlap with another benchmark or build.
+test-native-perf:
+	python3 scripts/test-native-scroll-dispatch.py --optimized --group comprehensive --layout all --frames 12 --output target/perf-scenes.json
+	python3 scripts/test-native-scroll-dispatch.py --optimized --group comprehensive --layout all --frames 12 --large-font --light --output target/perf-scenes-light.json
+	python3 scripts/test-native-scroll-dispatch.py --optimized --group sustained --metal-log --output target/perf-cadence.json
+	python3 scripts/test-native-scroll-dispatch.py --optimized --group sustained --font-picker --metal-log --output target/perf-font-cadence.json
+	python3 scripts/test-native-scroll-dispatch.py --optimized --group text --output target/perf-editable-text.json
+
+# Explicit on-screen 255 MiB validation; temporary Metal observer, no shipping fixtures.
+test-large-json-presented:
+	python3 scripts/test-native-scroll-dispatch.py --optimized --group large --frame-input --metal-presented --require-120 --output target/large-json-presented.json
