@@ -33,6 +33,7 @@ pub struct NextHop {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RedirectError {
     MissingLocation,
+    UploadOriginChange,
     InvalidLocation(String),
     UnsupportedScheme(String),
 }
@@ -40,6 +41,7 @@ pub enum RedirectError {
 impl fmt::Display for RedirectError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::UploadOriginChange => f.write_str("a selected file is not forwarded to another origin; review the destination and send explicitly"),
             Self::MissingLocation => f.write_str("the redirect has no Location header"),
             Self::InvalidLocation(text) => write!(f, "the Location is not a valid URL: {text}"),
             Self::UnsupportedScheme(scheme) => {
@@ -125,6 +127,12 @@ fn redirect_target(
     let downgrades_to_http = current.url.scheme() == "https" && target.scheme() == "http";
 
     let method = method_after(response.status, current.method);
+    if cross_origin
+        && method == current.method
+        && current.upload.as_ref().is_some_and(|u| u.has_files())
+    {
+        return Err(RedirectError::UploadOriginChange);
+    }
     Ok(RedirectTarget {
         url: target,
         method,
@@ -158,6 +166,11 @@ fn next_hop(current: &RequestSpec, response: &ResponseSnapshot) -> Result<NextHo
             // A request that became a GET has no body to send.
             body: if method == current.method {
                 current.body.clone()
+            } else {
+                None
+            },
+            upload: if method == current.method {
+                current.upload.clone()
             } else {
                 None
             },

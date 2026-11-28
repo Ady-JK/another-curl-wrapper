@@ -92,6 +92,8 @@ pub struct RequestSpec {
     pub url: Url,
     pub headers: Vec<Header>,
     pub body: Option<Vec<u8>>,
+    /// Session-only binary/multipart body; mutually exclusive with inline bytes.
+    pub upload: Option<super::body::UploadSpec>,
     pub timeout: Duration,
     /// Check the server certificate. Turning this off is for investigating
     /// servers with self-signed or otherwise untrusted certificates.
@@ -107,6 +109,7 @@ impl RequestSpec {
             url,
             headers: Vec::new(),
             body: None,
+            upload: None,
             timeout: DEFAULT_TIMEOUT,
             verify_tls: true,
             response_body_limit: DEFAULT_RESPONSE_BODY_LIMIT,

@@ -3,6 +3,7 @@
 //! Nothing in this module knows about GPUI, hyper, or any other transport.
 
 mod auth;
+pub mod body;
 mod compare;
 mod connection;
 mod environment;

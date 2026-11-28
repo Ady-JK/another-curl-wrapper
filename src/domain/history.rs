@@ -163,7 +163,17 @@ impl RunHistory {
 }
 
 fn body_bytes(run: &RequestRun) -> usize {
-    let request = run.request.body.as_ref().map_or(0, Vec::len);
+    let request = run
+        .request
+        .body
+        .as_ref()
+        .map_or(0, Vec::len)
+        .saturating_add(
+            run.request
+                .upload
+                .as_ref()
+                .map_or(0, |u| u.retained_bytes()),
+        );
     let response = match &run.outcome {
         super::RunOutcome::Completed(response) => response
             .body
