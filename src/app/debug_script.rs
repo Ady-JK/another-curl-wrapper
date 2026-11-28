@@ -28,6 +28,28 @@ impl AcwApp {
                 cx.activate(true);
             })
             .ok();
+            // Presentation probes activate this disposable process externally.
+            // Wait for that handshake without blocking the native event loop.
+            if let Some(path) = std::env::var_os("ACW_DEBUG_READY_FILE") {
+                let began = std::time::Instant::now();
+                loop {
+                    let path = std::path::PathBuf::from(path.clone());
+                    let ready = cx
+                        .background_executor()
+                        .spawn(async move { path.is_file() })
+                        .await;
+                    if ready {
+                        break;
+                    }
+                    assert!(
+                        began.elapsed() < Duration::from_secs(15),
+                        "native probe activation timed out"
+                    );
+                    cx.background_executor()
+                        .timer(Duration::from_millis(25))
+                        .await;
+                }
+            }
             for step in steps {
                 if let Some(kind) = step.strip_prefix("await:") {
                     eprintln!("ACW_AWAIT_{kind}");
@@ -39,10 +61,26 @@ impl AcwApp {
                                     cx.notify();
                                 }
                                 match kind {
+                                    "project" => {
+                                        this.projects.active.is_some() && !this.projects.loading
+                                    }
                                     "body" => {
                                         this.active_draft().in_flight.is_none()
                                             && this.active_draft().pending_run.is_none()
                                             && this.active_draft().shown_run.is_some()
+                                    }
+                                    "bodyview" => {
+                                        this.projects.active.is_some()
+                                            && !this.projects.overview
+                                            && this.view == super::MainView::Requests
+                                            && this.open_tabs.contains(&this.active)
+                                            && !this.view_preferences.response_collapsed
+                                            && this.active_draft().response_tab == ResponseTab::Body
+                                            && this.active_draft().shown_body.is_some()
+                                            && this.body_navigation.bounds.get().is_some_and(|b| {
+                                                b.size.width > gpui::px(0.)
+                                                    && b.size.height > gpui::px(0.)
+                                            })
                                     }
                                     "frames" => this.large_probe.remaining == 0,
                                     "search" => this.find_open && !this.body_search.pending,
@@ -80,15 +118,16 @@ impl AcwApp {
                             .timer(Duration::from_millis(if kind == "frames" { 8 } else { 25 }))
                             .await;
                     }
+                } else if let Some(spec) = step.strip_prefix("longtext:") {
+                    super::debug_text_perf::run(&this, spec, window, cx).await;
+                } else if step == "fontmodelcheck" {
+                    super::debug_font_query::run(&this, window, cx).await;
                 } else if step == "scrollmodelcheck" {
                     super::debug_scroll_trace::model_check(&this, window, cx).await;
                 } else if let Some(spec) = step.strip_prefix("scrolltrace:") {
                     super::debug_scroll_trace::run(spec, window, cx).await;
                 } else if let Some(spec) = step.strip_prefix("auditwheel:") {
-                    cx.update_window(window, |_, w, cx| {
-                        super::debug_scroll_audit::wheel(spec, w, cx)
-                    })
-                    .unwrap();
+                    super::debug_scroll_audit::wheel(spec, window, cx).await;
                 } else if let Some(millis) = step.strip_prefix("wait:") {
                     let millis = millis.parse().unwrap_or(0);
                     cx.background_executor()
@@ -97,13 +136,23 @@ impl AcwApp {
                 } else {
                     this.update(cx, |this, cx| this.debug_step(&step, cx)).ok();
                 }
-                // Explicit scene construction makes controller/render checks independent
-                // of macOS occlusion throttling. It does not measure GPU presentation.
-                cx.update_window(window, |_, window, cx| {
-                    window.refresh();
-                    window.draw(cx).clear();
-                })
-                .ok();
+                if std::env::var_os("ACW_DEBUG_NATIVE_FRAMES").is_some() {
+                    // Publish programmatic fixture edits through a platform frame.
+                    // Do not consume/clear its scene before the GPU can present it.
+                    cx.update_window(window, |_, window, _| window.refresh())
+                        .ok();
+                    cx.background_executor()
+                        .timer(Duration::from_millis(50))
+                        .await;
+                } else {
+                    // Explicit scene construction makes controller/render checks independent
+                    // of macOS occlusion throttling. It does not measure GPU presentation.
+                    cx.update_window(window, |_, window, cx| {
+                        window.refresh();
+                        window.draw(cx).clear();
+                    })
+                    .ok();
+                }
             }
         })
         .detach();
@@ -111,6 +160,9 @@ impl AcwApp {
 
     fn debug_step(&mut self, step: &str, cx: &mut Context<Self>) {
         let (name, argument) = step.split_once(':').unwrap_or((step, ""));
+        if self.debug_body_step(name, argument, cx) {
+            return;
+        }
         if self.trace_setup(name, cx) {
             return;
         }

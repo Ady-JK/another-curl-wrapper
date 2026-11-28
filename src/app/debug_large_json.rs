@@ -48,6 +48,7 @@ impl AcwApp {
                 let url = arg.to_owned();
                 assert_eq!(url::Url::parse(&url).unwrap().host_str(), Some("127.0.0.1"));
                 self.with_window(cx, move |this, w, cx| {
+                    assert!(this.projects.active.is_some() && !this.projects.loading);
                     this.new_request(w, cx);
                     this.active_draft()
                         .url
@@ -101,7 +102,11 @@ impl AcwApp {
                 let count = self.active_draft().shown_body.as_ref().unwrap().row_count();
                 let metrics = self.body_navigation.metrics.borrow();
                 assert_eq!(metrics.last_range.end, count);
-                assert!(self.body_navigation.rows.start > 0);
+                if count > acw::domain::layout::SCROLL_WINDOW_ROWS {
+                    assert!(self.body_navigation.rows.start > 0);
+                } else {
+                    assert_eq!(self.body_navigation.rows.start, 0);
+                }
                 assert!(metrics.max_rows < 256);
                 eprintln!("ACW_LARGE_CONTINUOUS_LAST_ROW_OK");
             }

@@ -5,7 +5,10 @@ use super::{
 };
 use crate::ui::scroll_audit as audit;
 use acw::domain::AuthKind;
-use gpui::{App, Context, ScrollDelta, ScrollWheelEvent, TouchPhase, Window, point, px};
+use gpui::{
+    AnyWindowHandle, App, AppContext, AsyncApp, Context, ScrollDelta, ScrollWheelEvent, TouchPhase,
+    Window, point, px,
+};
 use std::time::Instant;
 impl AcwApp {
     pub(super) fn debug_scroll_step(
@@ -137,7 +140,36 @@ impl AcwApp {
         true
     }
 }
-pub(super) fn wheel(arg: &str, w: &mut Window, cx: &mut App) {
+const SCENE_INPUT: &str = "controller";
+fn dispatch_wheel(
+    w: &mut Window,
+    key: &str,
+    dx: f32,
+    dy: f32,
+    at: gpui::Point<gpui::Pixels>,
+    cx: &mut App,
+) {
+    if key == "request-body" {
+        let app = w.root::<AcwApp>().unwrap().unwrap();
+        app.update(cx, |this, cx| {
+            this.active_draft().body.update(cx, |field, cx| {
+                field.audit_scroll(
+                    &ScrollWheelEvent {
+                        position: at,
+                        delta: ScrollDelta::Pixels(point(px(dx), px(dy))),
+                        touch_phase: TouchPhase::Moved,
+                        ..Default::default()
+                    },
+                    w,
+                    cx,
+                )
+            })
+        });
+    } else {
+        audit::nudge(key, point(px(dx), px(dy)));
+    }
+}
+pub(super) async fn wheel(arg: &str, window: AnyWindowHandle, cx: &mut AsyncApp) {
     let parts = arg.split(',').collect::<Vec<_>>();
     let key = parts[0];
     let dx = parts.get(1).unwrap_or(&"0").parse::<f32>().unwrap();
@@ -150,7 +182,9 @@ pub(super) fn wheel(arg: &str, w: &mut Window, cx: &mut App) {
     );
     let before = audit::all();
     let mut times = vec![];
+    let mut event_times = vec![];
     for _ in 0..count {
+        let event_started = Instant::now();
         let target = if matches!(key, "flow-detail-url" | "flow-detail-next-url") {
             s.bounds
                 .intersect(&audit::snapshot("flow-detail-content").unwrap().bounds)
@@ -162,35 +196,28 @@ pub(super) fn wheel(arg: &str, w: &mut Window, cx: &mut App) {
             "scroll target must be visible"
         );
         let at = target.center();
-        if key == "request-body" {
-            let app = w.root::<AcwApp>().unwrap().unwrap();
-            app.update(cx, |this, cx| {
-                this.active_draft().body.update(cx, |field, cx| {
-                    field.audit_scroll(
-                        &ScrollWheelEvent {
-                            position: at,
-                            delta: ScrollDelta::Pixels(point(px(dx), px(dy))),
-                            touch_phase: TouchPhase::Moved,
-                            ..Default::default()
-                        },
-                        w,
-                        cx,
-                    )
-                })
-            });
-        } else {
-            audit::nudge(key, point(px(dx), px(dy)));
-        }
+        cx.update_window(window, |_, w, cx| dispatch_wheel(w, key, dx, dy, at, cx))
+            .unwrap();
+        // update_window completes the App update and flushes model effects.
+        // Stay synchronous until draw so a platform frame cannot consume the
+        // invalidation first and make this explicit CPU sample look cheaper.
         let t = Instant::now();
-        w.refresh();
-        w.draw(cx).clear();
+        cx.update_window(window, |_, w, cx| {
+            if SCENE_INPUT == "controller" {
+                w.refresh();
+            }
+            w.draw(cx).clear();
+        })
+        .unwrap();
         times.push(t.elapsed().as_secs_f64() * 1000.);
+        event_times.push(event_started.elapsed().as_secs_f64() * 1000.);
     }
     let end = audit::snapshot(key).unwrap();
     times.sort_by(f64::total_cmp);
+    event_times.sort_by(f64::total_cmp);
     eprintln!(
         "ACW_SCROLL_EVIDENCE {}",
-        serde_json::json!({"key":key,"source_range":if key=="request-tabs" {audit::tab_range()} else {None},"input":"controller","delta":[dx,dy],"samples":count,"before":[s.offset.x.to_f64(),s.offset.y.to_f64()],"after":[end.offset.x.to_f64(),end.offset.y.to_f64()],"max":[end.max.width.to_f64(),end.max.height.to_f64()],"viewport":[end.bounds.size.width.to_f64(),end.bounds.size.height.to_f64()],"children":end.items,"bottom":end.bottom,"first_height":end.first_height,"scene_p50_ms":times[times.len()/2],"scene_p95_ms":times[((times.len() as f64*0.95).ceil() as usize).saturating_sub(1)]})
+        serde_json::json!({"key":key,"source_range":if key=="request-tabs" {audit::tab_range()} else {None},"input":SCENE_INPUT,"forced_refresh":SCENE_INPUT == "controller","delta":[dx,dy],"samples":count,"before":[s.offset.x.to_f64(),s.offset.y.to_f64()],"after":[end.offset.x.to_f64(),end.offset.y.to_f64()],"max":[end.max.width.to_f64(),end.max.height.to_f64()],"viewport":[end.bounds.size.width.to_f64(),end.bounds.size.height.to_f64()],"children":end.items,"bottom":end.bottom,"first_height":end.first_height,"event_scene_p95_ms":event_times[((event_times.len() as f64*0.95).ceil() as usize).saturating_sub(1)],"scene_p50_ms":times[times.len()/2],"scene_p95_ms":times[((times.len() as f64*0.95).ceil() as usize).saturating_sub(1)]})
     );
     for (other, old) in before {
         if other != key {
