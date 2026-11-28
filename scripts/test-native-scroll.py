@@ -14,7 +14,7 @@ parser.add_argument('--light',action='store_true')
 args=parser.parse_args()
 binary=args.binary or Path(__file__).resolve().parents[1]/'target/debug/acw'
 steps=['wait:150','pcreate:Scrolling audit','wait:250','auditseed','wait:400','await:body',f'{args.layout}window','wait:200']
-cases=[('params','request-params'),('headers','request-headers'),('auth','auth-tab'),('body','request-body'),('curl','curl-text'),('options','settings-tab'),('response-body','response-body'),('response-headers','response-headers'),('timeline','timeline'),('tls','tls-details'),('connection','connection-panel'),('overview','collection-overview'),('capture-request','capture-list'),('capture-response','capture-message'),('general','app-settings-content'),('appearance','app-settings-content'),('network','app-settings-content'),('about','app-settings-content'),('environments','environment-rows'),('environment-picker','environment-picker-list'),('font-picker','font-picker'),('project-settings','scope-settings-content'),('collection-settings','scope-settings-content'),('picker','project-list')]
+cases=[('params','request-params'),('headers','request-headers'),('auth','auth-tab'),('body','request-body'),('body-json','request-body'),('body-xml','request-body'),('body-form','request-form-fields'),('body-multipart','request-multipart-fields'),('body-binary','binary-file-control'),('curl','curl-text'),('options','settings-tab'),('response-body','response-body'),('response-headers','response-headers'),('timeline','timeline'),('tls','tls-details'),('connection','connection-panel'),('overview','collection-overview'),('capture-request','capture-list'),('capture-response','capture-message'),('general','app-settings-content'),('appearance','app-settings-content'),('network','app-settings-content'),('about','app-settings-content'),('environments','environment-rows'),('environment-picker','environment-picker-list'),('font-picker','font-picker'),('project-settings','scope-settings-content'),('collection-settings','scope-settings-content'),('picker','project-list')]
 chrome=[('params',key) for key in ['request-tree','recent-runs-list','request-tabs','request-editor-tabs','response-editor-tabs']]
 details=[('auth-bearer','auth-tab'),('auth-apikey','auth-tab'),('scope-basic','scope-settings-content'),('scope-bearer','scope-settings-content'),('scope-apikey','scope-settings-content'),('env-list','environment-list'),('palette','command-palette'),('move','organization-body'),('import','curl-import-content'),('flow','flow-hops'),('flow-details','flow-detail-content'),('flow-url','flow-detail-url'),('flow-next','flow-detail-next-url'),('flow-return','flow-hops'),('resize-sidebar','request-tree'),('resize-request','request-params'),('resize-headers','response-headers'),('resize-tls','tls-details'),('resize-capture','capture-message')]
 if args.group=='regression': cases=[c for c in details if c[0].startswith('flow')]
@@ -31,7 +31,11 @@ for view,key in cases:
   steps+=['auditcase:'+args.layout+'/nested-field','auditview:params','auditsingleline','wait:150','auditwheel:nested-value,1.5,-12.5,1','auditnestedcheck','wait:100']
   continue
  prefix=[f'auditview:{view}']
- if view.startswith('auth-'): prefix=['auditview:auth','authkind:'+view.split('-')[1]]
+ if view in ['body-json','body-xml']: prefix=['auditview:body','bodytest:'+('scrolljson' if view=='body-json' else 'scrollxml'),'wait:350']
+ elif view=='curl': prefix=['auditview:curl','bodytest:scrollplain','wait:350']
+ elif view=='body-binary': prefix=['auditview:body','bodytest:scrollbinary']
+ elif view in ['body-form','body-multipart']: prefix=['auditview:body','bodytest:'+('scrollmulti' if view=='body-multipart' else 'scroll')]
+ elif view.startswith('auth-'): prefix=['auditview:auth','authkind:'+view.split('-')[1]]
  elif view.startswith('scope-'): prefix=['auditview:collection-settings','auditoverlay:'+view]
  elif view=='env-list': prefix=['auditview:environments']
  elif view in ['palette','move','import']: prefix=['auditview:params','auditoverlay:'+view,'wait:300']
@@ -80,6 +84,7 @@ with tempfile.TemporaryDirectory(prefix='acw-scroll-audit-') as directory:
    if drive>100000: assert start==0
    if drive<-100000: assert end==count
   assert v['input']==args.input_kind, 'Unexpected input path'
+  assert v['forced_refresh']==(args.input_kind=='controller'), 'GPUI wheel scenes must honor view caches'
   if drive<-100000 and v['children'] and v['key']!='request-tabs':
    assert v['bottom']==v['children']-1, f"Unreachable last item: {v}"
  print(f'ACW_SCROLL_AUDIT_COMPLETE cases={len(cases)} observations={len(output)}')
